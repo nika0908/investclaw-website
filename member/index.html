@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InvestClaw · 我的工作台</title>
+<link rel="stylesheet" href="https://unpkg.com/@arco-design/web-vue/dist/arco.min.css">
+<script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<style>
+  :root { --color-bg-1:#fff; --color-bg-2:#f7f8fa; --color-text-1:#1d2129; --color-text-3:#86909c; --color-border:#e5e6eb; --color-primary:#165dff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif; background:var(--color-bg-2); color:var(--color-text-1); min-height:100vh; }
+  .login-wrap { min-height:100vh; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#e8f3ff 0%,#f2f3f5 60%,#e8f3ff 100%); }
+  .login-card { width:400px; background:var(--color-bg-1); border-radius:16px; padding:40px; box-shadow:0 8px 40px rgba(0,0,0,.1); }
+  .logo-box { width:56px; height:56px; border-radius:16px; background:linear-gradient(135deg,#165dff,#4080ff); display:flex; align-items:center; justify-content:center; box-shadow:0 8px 24px rgba(22,93,255,.3); margin:0 auto 12px; }
+  .topbar { height:56px; background:var(--color-bg-1); border-bottom:1px solid var(--color-border); display:flex; align-items:center; padding:0 24px; gap:12px; position:sticky; top:0; z-index:100; }
+  .topbar-logo { width:28px; height:28px; border-radius:8px; background:linear-gradient(135deg,#165dff,#4080ff); display:flex; align-items:center; justify-content:center; }
+  .topbar-title { font-size:15px; font-weight:700; }
+  .topbar-divider { width:1px; height:16px; background:var(--color-border); }
+  .topbar-scenario { font-size:13px; color:var(--color-text-3); }
+  .topbar-right { margin-left:auto; display:flex; align-items:center; gap:8px; font-size:13px; color:var(--color-text-3); }
+  .avatar { width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg,#165dff,#4080ff); display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px; font-weight:600; }
+  .logout-btn { font-size:12px; color:var(--color-text-3); cursor:pointer; padding:4px 8px; border-radius:4px; border:1px solid var(--color-border); }
+  .logout-btn:hover { color:var(--color-primary); border-color:var(--color-primary); }
+  .app-layout { display:flex; min-height:calc(100vh - 56px); }
+  .sidebar { width:200px; background:var(--color-bg-1); border-right:1px solid var(--color-border); padding:16px 0; flex-shrink:0; }
+  .nav-item { display:flex; align-items:center; gap:10px; padding:10px 20px; font-size:14px; cursor:pointer; color:var(--color-text-1); }
+  .nav-item:hover { background:var(--color-bg-2); }
+  .nav-item.active { background:#e8f3ff; color:var(--color-primary); font-weight:600; }
+  .content { flex:1; padding:24px; overflow-y:auto; max-width:960px; }
+  .page-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:12px; }
+  .page-title { font-size:18px; font-weight:700; }
+  .page-desc { font-size:13px; color:var(--color-text-3); margin-top:3px; }
+  /* 搜索框 */
+  .search-box { display:flex; align-items:center; gap:8px; background:var(--color-bg-1); border:1.5px solid var(--color-border); border-radius:8px; padding:0 12px; height:36px; transition:border-color .2s; min-width:220px; }
+  .search-box:focus-within { border-color:var(--color-primary); }
+  .search-box svg { color:var(--color-text-3); flex-shrink:0; }
+  .search-inp { border:none; outline:none; font-size:13px; color:var(--color-text-1); background:transparent; flex:1; min-width:0; }
+  .search-inp::placeholder { color:var(--color-text-3); }
+  .search-clear { cursor:pointer; color:var(--color-text-3); font-size:16px; line-height:1; flex-shrink:0; }
+  .search-clear:hover { color:var(--color-text-1); }
+  .search-stat { font-size:12px; color:var(--color-text-3); margin-bottom:12px; }
+  /* 历史卡片 */
+  .card { background:var(--color-bg-1); border-radius:12px; border:1px solid var(--color-border); padding:20px; margin-bottom:12px; }
+  .card:hover { border-color:#c0cbff; box-shadow:0 2px 8px rgba(22,93,255,.06); }
+  .card-meta { font-size:12px; color:var(--color-text-3); margin-bottom:8px; display:flex; align-items:center; gap:6px; }
+  .card-q { font-size:13px; color:var(--color-text-3); padding-bottom:10px; border-bottom:1px solid var(--color-border); margin-bottom:10px; }
+  .card-q-label, .card-a-label { font-size:11px; color:#86909c; margin-bottom:4px; font-weight:600; letter-spacing:.3px; }
+  .card-a { font-size:14px; line-height:1.7; white-space:pre-wrap; word-break:break-word; }
+  .collapse-btn { font-size:12px; color:var(--color-primary); cursor:pointer; margin-top:8px; display:inline-block; }
+  /* 搜索高亮 */
+  .highlight { background:#fff3bf; border-radius:2px; padding:0 1px; }
+  /* 记忆卡片 */
+  .memory-card { background:var(--color-bg-1); border:1px solid var(--color-border); border-radius:10px; padding:16px; margin-bottom:10px; display:flex; align-items:flex-start; gap:12px; transition:border-color .2s; }
+  .memory-card:hover { border-color:#c0cbff; }
+  .memory-icon { width:32px; height:32px; border-radius:8px; background:#f0f4ff; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:15px; }
+  .memory-content { flex:1; font-size:14px; line-height:1.6; word-break:break-word; color:var(--color-text-1); }
+  .memory-del { width:28px; height:28px; border-radius:6px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--color-text-3); flex-shrink:0; border:1px solid transparent; }
+  .memory-del:hover { background:#fff0f0; color:#f53f3f; border-color:#ffccc7; }
+  .memory-intro { background:#f0f4ff; border-radius:10px; padding:14px 16px; margin-bottom:16px; display:flex; gap:12px; align-items:flex-start; }
+  /* 偏好 */
+  .pref-label { font-size:13px; font-weight:600; margin-bottom:10px; }
+  .tag-group { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
+  .tag { padding:5px 12px; border-radius:20px; border:1px solid var(--color-border); font-size:13px; cursor:pointer; background:var(--color-bg-1); transition:all .15s; }
+  .tag:hover { border-color:var(--color-primary); color:var(--color-primary); }
+  .tag.selected { background:#e8f3ff; border-color:var(--color-primary); color:var(--color-primary); font-weight:600; }
+  .save-btn { padding:8px 24px; border-radius:8px; background:var(--color-primary); color:#fff; border:none; font-size:14px; cursor:pointer; }
+  .save-btn:disabled { opacity:.6; cursor:not-allowed; }
+  /* 通用 */
+  .empty { text-align:center; padding:60px 20px; color:var(--color-text-3); }
+  .empty-icon { font-size:40px; margin-bottom:12px; }
+  .alert-success { background:#e8ffea; color:#00b42a; border:1px solid #b7eb8f; padding:10px 14px; border-radius:8px; font-size:13px; margin-bottom:12px; }
+  .load-more-btn { padding:8px 24px; border-radius:8px; border:1px solid var(--color-border); background:var(--color-bg-1); font-size:13px; cursor:pointer; color:var(--color-text-3); display:block; margin:0 auto; }
+  .load-more-btn:hover { border-color:var(--color-primary); color:var(--color-primary); }
+  .badge-scenario { display:inline-flex; align-items:center; padding:1px 7px; border-radius:10px; font-size:11px; font-weight:500; background:#f0f4ff; color:#165dff; }
+</style>
+</head>
+<body x-data="app()" x-init="init()">
+
+<!-- 登录页 -->
+<div x-show="page==='login'" class="login-wrap">
+  <div class="login-card">
+    <div style="text-align:center;margin-bottom:24px;">
+      <div class="logo-box">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <div style="font-size:20px;font-weight:700;">InvestClaw</div>
+      <div style="font-size:13px;color:var(--color-text-3);margin-top:4px;">我的工作台</div>
+    </div>
+    <div style="text-align:center;padding:20px 0 24px;">
+      <div style="font-size:36px;margin-bottom:12px;">🔗</div>
+      <div style="font-size:15px;font-weight:600;margin-bottom:10px;">请通过飞书 bot 获取登录链接</div>
+      <div style="font-size:13px;color:var(--color-text-3);line-height:1.7;">
+        在飞书对话中发送「<strong>网页版</strong>」<br>bot 会回复一条 24 小时有效的登录链接
+      </div>
+    </div>
+    <div x-show="loginError" style="background:#fff2f0;color:#f53f3f;border:1px solid #ffccc7;padding:10px 14px;border-radius:8px;font-size:13px;" x-text="loginError"></div>
+  </div>
+</div>
+
+<!-- 主界面 -->
+<div x-show="page==='main'">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    </div>
+    <div class="topbar-title">InvestClaw</div>
+    <div class="topbar-divider"></div>
+    <div class="topbar-scenario" x-text="scenarioLabel"></div>
+    <div class="topbar-right">
+      <div class="avatar" x-text="displayName.slice(0,1)"></div>
+      <span x-text="displayName"></span>
+      <div class="logout-btn" @click="logout()">退出</div>
+    </div>
+  </div>
+
+  <div class="app-layout">
+    <div class="sidebar">
+      <div class="nav-item" :class="{active:tab==='history'}" @click="tab='history'">
+        <span>📄</span> 研究报告
+      </div>
+      <div class="nav-item" :class="{active:tab==='memory'}" @click="switchTab('memory')">
+        <span>🤖</span> AI 对我的了解
+      </div>
+      <div class="nav-item" :class="{active:tab==='prefs'}" @click="switchTab('prefs')">
+        <span>⚙️</span> 个人偏好
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- 研究报告 -->
+      <div x-show="tab==='history'">
+        <div class="page-header">
+          <div>
+            <div class="page-title">研究报告</div>
+            <div class="page-desc">与 AI 助手的对话记录及生成的分析报告</div>
+          </div>
+          <!-- 搜索框 -->
+          <div class="search-box">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input class="search-inp" type="text" x-model="historySearch" placeholder="搜索公司名、关键词…" @input="onSearch()">
+            <span x-show="historySearch" class="search-clear" @click="historySearch='';onSearch()">×</span>
+          </div>
+        </div>
+
+        <!-- 搜索结果统计 -->
+        <div x-show="historySearch && !historyLoading" class="search-stat">
+          找到 <strong x-text="filteredHistory.length"></strong> 条匹配记录（共已加载 <span x-text="history.length"></span> 条）
+        </div>
+
+        <div x-show="historyLoading" style="text-align:center;padding:40px;color:var(--color-text-3);">加载中…</div>
+
+        <!-- 空状态：无数据 -->
+        <div x-show="!historyLoading && history.length===0" class="empty">
+          <div class="empty-icon">📭</div>
+          <div style="font-size:14px;">暂无报告记录<br><span style="font-size:12px;color:#bbb;">与助手对话后，分析报告将自动保存在这里</span></div>
+        </div>
+
+        <!-- 空状态：搜索无结果 -->
+        <div x-show="!historyLoading && history.length>0 && historySearch && filteredHistory.length===0" class="empty">
+          <div class="empty-icon">🔍</div>
+          <div style="font-size:14px;">未找到「<span x-text="historySearch"></span>」的相关记录</div>
+          <div style="font-size:12px;color:#bbb;margin-top:6px;">试试其他关键词，或<span style="color:var(--color-primary);cursor:pointer;" @click="historySearch='';onSearch()">查看全部</span></div>
+        </div>
+
+        <!-- 报告列表 -->
+        <template x-for="(item, idx) in (historySearch ? filteredHistory : history)" :key="item.id || item.created_at || idx">
+          <div class="card">
+            <div class="card-meta">
+              <span x-text="formatDate(item.created_at)"></span>
+              <span style="color:var(--color-border);">·</span>
+              <span class="badge-scenario" x-text="scenarioName(item.scenario_id)"></span>
+            </div>
+            <template x-if="item.user_message">
+              <div class="card-q">
+                <div class="card-q-label">提问</div>
+                <div x-html="highlight(item.user_message.length > 120 ? item.user_message.slice(0,120)+'…' : item.user_message)"></div>
+              </div>
+            </template>
+            <div class="card-a-label">AI 回复</div>
+            <div class="card-a" x-html="highlight(item.expanded ? (item.bot_reply||'') : (item.bot_reply||'').slice(0,400) + ((item.bot_reply||'').length>400?'…':''))"></div>
+            <span x-show="(item.bot_reply||'').length > 400" class="collapse-btn"
+              @click="item.expanded=!item.expanded" x-text="item.expanded?'收起':'展开全文'"></span>
+          </div>
+        </template>
+
+        <!-- 加载更多（搜索中不显示，避免歧义） -->
+        <div x-show="!historyLoading && !historySearch && hasMoreHistory" style="text-align:center;padding:16px;">
+          <button class="load-more-btn" @click="loadMore()" :disabled="historyLoadingMore"
+            x-text="historyLoadingMore ? '加载中…' : '加载更多'"></button>
+        </div>
+        <div x-show="!historyLoading && historySearch && hasMoreHistory" style="text-align:center;padding:12px 0;">
+          <span style="font-size:12px;color:var(--color-text-3);">仍有更多记录未加载，</span>
+          <span style="font-size:12px;color:var(--color-primary);cursor:pointer;" @click="loadAllThenSearch()">加载全部后再搜索</span>
+        </div>
+      </div>
+
+      <!-- AI 对我的了解 -->
+      <div x-show="tab==='memory'">
+        <div class="page-header">
+          <div>
+            <div class="page-title">AI 对我的了解</div>
+            <div class="page-desc">助手在对话中积累的关于你的背景知识，每次对话时会自动参考</div>
+          </div>
+        </div>
+
+        <!-- 说明卡 -->
+        <div class="memory-intro">
+          <span style="font-size:18px;margin-top:1px;">💡</span>
+          <div style="font-size:13px;color:#3a4a8a;line-height:1.7;">
+            这里展示助手通过与你的对话学习到的信息，例如你关注的赛道、投资偏好、常用分析框架等。
+            你可以删除不准确的条目，助手下次对话时将不再使用该信息。
+          </div>
+        </div>
+
+        <div x-show="memoryLoading" style="text-align:center;padding:40px;color:var(--color-text-3);">加载中…</div>
+
+        <div x-show="!memoryLoading && memory.length===0" class="empty">
+          <div class="empty-icon">🤖</div>
+          <div style="font-size:14px;">助手还没有记住任何关于你的信息</div>
+          <div style="font-size:12px;color:#bbb;margin-top:6px;">与助手多对话，它会逐渐了解你的工作风格和偏好</div>
+        </div>
+
+        <template x-for="item in memory" :key="item.id">
+          <div class="memory-card">
+            <div class="memory-icon">🧩</div>
+            <div class="memory-content" x-text="item.content"></div>
+            <div class="memory-del" @click="deleteMemory(item.id)" title="删除这条信息">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <!-- 个人偏好 -->
+      <div x-show="tab==='prefs'">
+        <div class="page-header">
+          <div>
+            <div class="page-title">个人偏好</div>
+            <div class="page-desc">设置后，助手的推送和分析会更贴合你的关注方向</div>
+          </div>
+        </div>
+        <div x-show="prefsLoading" style="text-align:center;padding:40px;color:var(--color-text-3);">加载中…</div>
+        <div x-show="!prefsLoading">
+          <div class="pref-label">关注赛道</div>
+          <div class="tag-group">
+            <template x-for="ind in allIndustries" :key="ind">
+              <div class="tag" :class="{selected:prefs.industries.includes(ind)}"
+                @click="toggleIndustry(ind)" x-text="ind"></div>
+            </template>
+          </div>
+          <div x-show="prefsSaved" class="alert-success">偏好已保存 ✓</div>
+          <button class="save-btn" @click="savePrefs()" :disabled="prefsSaving"
+            x-text="prefsSaving ? '保存中…' : '保存设置'"></button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+function app() {
+  return {
+    page: 'login', loginError: '', tab: 'history',
+    token: '', tenantKey: '', openId: '', scenarioId: '', displayName: '',
+    history: [], historyLoading: false, historyLoadingMore: false, hasMoreHistory: false, historyOffset: 0,
+    historySearch: '', filteredHistory: [],
+    memory: [], memoryLoading: false,
+    prefs: { industries: [] }, prefsLoading: false, prefsSaving: false, prefsSaved: false,
+    allIndustries: ['消费','医疗健康','科技/AI','新能源','半导体','企业服务','金融科技','教育','文娱','工业制造','农业','其他'],
+    LIMIT: 15,
+    scenarioMap: { pre_investment:'投前分析', dd:'尽调助手', post_investment:'投后管理', ir:'IR 管理', risk:'风险监控', ops:'运营效率', intel:'机构情报' },
+    get scenarioLabel() { return this.scenarioMap[this.scenarioId] || this.scenarioId; },
+    scenarioName(sid) { return this.scenarioMap[sid] || sid; },
+
+    async init() {
+      const urlToken = new URLSearchParams(window.location.search).get('token');
+      if (urlToken) { await this.doLogin(urlToken); history.replaceState({}, '', '/member'); return; }
+      const saved = localStorage.getItem('member_token');
+      if (saved) await this.doLogin(saved, true);
+    },
+
+    async doLogin(token, silent = false) {
+      try {
+        const r = await fetch('/member/api/login?token=' + encodeURIComponent(token));
+        if (!r.ok) {
+          const e = await r.json();
+          if (!silent) this.loginError = e.detail || '链接已失效，请在飞书重新获取';
+          localStorage.removeItem('member_token');
+          return;
+        }
+        const d = await r.json();
+        this.token = token; this.tenantKey = d.tenant_key; this.openId = d.open_id;
+        this.scenarioId = d.scenario_id; this.displayName = d.display_name || d.open_id.slice(0,8);
+        localStorage.setItem('member_token', token);
+        this.page = 'main';
+        await this.loadHistory();
+      } catch(e) { if (!silent) this.loginError = '网络错误，请稍后重试'; }
+    },
+
+    logout() { localStorage.removeItem('member_token'); this.page = 'login'; this.token = ''; this.history = []; this.memory = []; },
+    h() { return { 'Authorization': 'Bearer ' + this.token, 'Content-Type': 'application/json' }; },
+
+    async loadHistory() {
+      this.historyLoading = true; this.historyOffset = 0;
+      try {
+        const r = await fetch('/member/api/history?limit=' + this.LIMIT + '&offset=0', { headers: this.h() });
+        const d = await r.json();
+        this.history = (d.items || []).map(i => ({ ...i, expanded: false }));
+        this.hasMoreHistory = d.items.length === this.LIMIT;
+        this.historyOffset = d.items.length;
+      } finally { this.historyLoading = false; }
+    },
+
+    async loadMore() {
+      this.historyLoadingMore = true;
+      try {
+        const r = await fetch('/member/api/history?limit=' + this.LIMIT + '&offset=' + this.historyOffset, { headers: this.h() });
+        const d = await r.json();
+        const items = (d.items || []).map(i => ({ ...i, expanded: false }));
+        this.history = [...this.history, ...items];
+        this.hasMoreHistory = items.length === this.LIMIT;
+        this.historyOffset += items.length;
+      } finally { this.historyLoadingMore = false; }
+    },
+
+    // 搜索：在已加载数据里过滤
+    onSearch() {
+      const q = this.historySearch.trim().toLowerCase();
+      if (!q) { this.filteredHistory = []; return; }
+      this.filteredHistory = this.history.filter(item =>
+        (item.user_message || '').toLowerCase().includes(q) ||
+        (item.bot_reply || '').toLowerCase().includes(q)
+      );
+    },
+
+    // 加载全部记录后再搜索
+    async loadAllThenSearch() {
+      while (this.hasMoreHistory) {
+        await this.loadMore();
+      }
+      this.onSearch();
+    },
+
+    // 搜索关键词高亮（XSS 安全：先转义再替换）
+    highlight(text) {
+      if (!this.historySearch || !text) return escHtml(text || '');
+      const q = this.historySearch.trim();
+      if (!q) return escHtml(text);
+      const escaped = escHtml(text);
+      const escapedQ = escHtml(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return escaped.replace(new RegExp(escapedQ, 'gi'), m => `<mark class="highlight">${m}</mark>`);
+    },
+
+    switchTab(t) {
+      this.tab = t;
+      if (t === 'memory' && this.memory.length === 0) this.loadMemory();
+      if (t === 'prefs') this.loadPrefs();
+    },
+
+    async loadMemory() {
+      this.memoryLoading = true;
+      try {
+        const r = await fetch('/member/api/memory', { headers: this.h() });
+        const d = await r.json();
+        this.memory = d.items || [];
+      } finally { this.memoryLoading = false; }
+    },
+
+    async deleteMemory(id) {
+      if (!confirm('确认删除这条信息？助手将不再参考它。')) return;
+      const r = await fetch('/member/api/memory/' + id, { method: 'DELETE', headers: this.h() });
+      if (r.ok) this.memory = this.memory.filter(m => m.id !== id);
+    },
+
+    async loadPrefs() {
+      this.prefsLoading = true;
+      try {
+        const r = await fetch('/member/api/preferences', { headers: this.h() });
+        const d = await r.json();
+        this.prefs = { industries: [], ...d };
+      } finally { this.prefsLoading = false; }
+    },
+
+    toggleIndustry(ind) {
+      const i = this.prefs.industries.indexOf(ind);
+      if (i >= 0) this.prefs.industries.splice(i, 1); else this.prefs.industries.push(ind);
+    },
+
+    async savePrefs() {
+      this.prefsSaving = true; this.prefsSaved = false;
+      try {
+        await fetch('/member/api/preferences', { method: 'PUT', headers: this.h(), body: JSON.stringify(this.prefs) });
+        this.prefsSaved = true;
+        setTimeout(() => { this.prefsSaved = false; }, 3000);
+      } finally { this.prefsSaving = false; }
+    },
+
+    formatDate(ts) {
+      if (!ts) return '';
+      const d = new Date(ts * 1000);
+      const p = n => String(n).padStart(2,'0');
+      return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    },
+  };
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>

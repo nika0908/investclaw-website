@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>业务场景 · InvestClaw</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *{box-sizing:border-box}
+    body{font-family:'Inter',sans-serif;background:#080C14;color:#fff;margin:0}
+    .nav-blur{background:rgba(8,12,20,0.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+    .btn-primary{background:#6366F1;transition:all .2s}
+    .btn-primary:hover{background:#4F46E5;box-shadow:0 8px 24px rgba(99,102,241,.4);transform:translateY(-1px)}
+    .btn-ghost{border:1px solid #2A4080;transition:all .2s}
+    .btn-ghost:hover{border-color:#6366F1;color:#fff}
+    .card{background:#111827;transition:all .2s}
+    .card:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,.4)}
+    .chat-bubble-user{background:#1A2744;border-radius:16px 16px 4px 16px}
+    .chat-bubble-ai{background:#111827;border:1px solid #1E2A40;border-radius:16px 16px 16px 4px}
+    .gradient-hero{background:radial-gradient(ellipse 90% 60% at 50% -5%,#1a2744 0%,#080C14 65%)}
+    .gradient-section{background:linear-gradient(180deg,#0D1220 0%,#080C14 100%)}
+    .divider{background:linear-gradient(90deg,transparent,#2A4080,transparent);height:1px}
+    .tag{background:#1A1F36;color:#8896B0;font-size:11px;font-weight:600;padding:3px 10px;border-radius:100px}
+    .tag-green{background:rgba(50,213,131,.12);color:#32D583}
+    .tag-indigo{background:rgba(99,102,241,.12);color:#818CF8}
+    .tag-amber{background:rgba(251,191,36,.1);color:#FBBF24}
+    .scenario-tab{cursor:pointer;transition:all .2s;border-left:3px solid transparent}
+    .scenario-tab.active{border-left-color:#6366F1;background:rgba(99,102,241,.08)}
+    .scenario-tab:hover:not(.active){border-left-color:#2A4080;background:rgba(255,255,255,.03)}
+    .flow-step{position:relative}
+    .flow-step:not(:last-child)::after{content:'';position:absolute;left:20px;top:44px;width:2px;height:calc(100% - 4px);background:linear-gradient(180deg,#2A4080 0%,transparent 100%)}
+    .skill-chip{background:#1A1F36;border:1px solid #2A4080;border-radius:8px;font-size:12px;padding:4px 10px;color:#8896B0}
+    .gradient-text{background:linear-gradient(135deg,#818CF8,#6366F1);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;display:inline-block}
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav-blur fixed top-0 left-0 right-0 z-50 border-b border-white/5">
+  <div class="max-w-7xl mx-auto px-8 py-4 flex items-center justify-between">
+    <a href="index.html" class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-indigo-500 flex items-center justify-center font-bold text-sm">IC</div>
+      <span class="font-bold text-[15px]">InvestClaw</span>
+    </a>
+    <div class="flex items-center gap-8 text-sm text-[#8896B0]">
+      <a href="scenarios.html" class="text-white transition-colors">业务场景</a>
+      <a href="features.html" class="hover:text-white transition-colors">产品能力</a>
+      <a href="pricing.html" class="hover:text-white transition-colors">定价</a>
+      <a href="trust.html" class="hover:text-white transition-colors">安全合规</a>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="pricing.html" class="text-sm text-[#8896B0] hover:text-white transition-colors px-4 py-2">查看定价</a>
+      <button class="btn-primary text-sm font-semibold px-5 py-2.5 rounded-lg text-white">申请演示</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="gradient-hero pt-36 pb-16 px-8 text-center">
+  <div class="max-w-4xl mx-auto">
+    <div class="inline-flex items-center gap-2 mb-6 px-4 py-2 rounded-full bg-indigo-500/10 border border-indigo-500/20">
+      <span class="text-xs font-semibold text-indigo-400 tracking-wide">7 大投资业务场景 · 28+ 专属技能</span>
+    </div>
+    <h1 class="text-5xl font-extrabold mb-5 text-white" style="letter-spacing:-1.5px">
+      覆盖投资全流程的<br/><span class="gradient-text">AI 数字员工</span>
+    </h1>
+    <p class="text-lg text-[#8896B0] leading-relaxed">
+      从投前研究到投后管理，从 IR 报告到风险预警，每个场景都有专属技能组合，在飞书里直接调用。
+    </p>
+  </div>
+</section>
+
+<!-- SCENARIO TABS + CONTENT -->
+<section class="py-8 px-8">
+  <div class="max-w-7xl mx-auto flex gap-8">
+
+    <!-- LEFT TAB NAV -->
+    <div class="w-64 flex-shrink-0">
+      <div class="sticky top-24">
+        <p class="text-xs font-semibold text-[#8896B0] uppercase tracking-wider mb-3 px-4">选择场景</p>
+        <div id="scenario-tabs" class="flex flex-col gap-1">
+          <div class="scenario-tab active rounded-lg px-4 py-3" onclick="showScenario(0)">
+            <div class="flex items-center gap-3">
+              <span class="text-xl">🔍</span>
+              <div>
+                <div class="text-sm font-semibold text-white">投前研究</div>
+                <div class="text-xs text-[#8896B0] mt-0.5">行业 · 赛道 · 标的</div>
+              </div>
+            </div>
+          </div>
+          <div class="scenario-tab rounded-lg px-4 py-3" onclick="showScenario(1)">
+            <div class="flex items-center gap-3">
+              <span class="text-xl">📋</span>
+              <div>
+                <div class="text-sm font-semibold text-white">尽职调查</div>
+                <div class="text-xs text-[#8896B0] mt-0.5">DD 清单 · 估值 · IC Memo</div>
+              </div>
+            </div>
+          </div>
+          <div class="scenario-tab rounded-lg px-4 py-3" onclick="showScenario(2)">
+            <div class="flex items-center gap-3">
+              <span class="text-xl">📈</span>
+              <div>
+                <div class="text-sm font-semibold text-white">投后管理</div>
+                <div class="text-xs text-[#8896B0] mt-0.5">数据 · 报告 · 增值</div>
+              </div>
+            </div>
+          </div>
+          <div class="scenario-tab rounded-lg px-4 py-3" onclick="showScenario(3)">
+            <div class="flex items-center gap-3">
+              <span class="text-xl">🤝</span>
+              <div>
+                <div class="text-sm font-semibold text-white">IR 管理</div>
+                <div class="text-xs text-[#8896B0] mt-0.5">LP 报告 · 沟通 · 募资</div>
+              </div>
+            </div>
+          </div>
+          <div class="scenario-tab rounded-lg px-4 py-3" onclick="showScenario(4)">
+            <div class="flex items-center gap-3">
+              <span class="text-xl">🛡️</span>
+              <div>
+                <div class="text-sm font-semibold text-white">风险监控</div>
+                <div class="text-xs text-[#8896B0] mt-0.5">舆情 · 预警 · 合规</div>
+              </div>
+            </div>
+          </div>
+          <div class="scenario-tab rounded-lg px-4 py-3" onclick="showScenario(5)">
+            <div class="flex items-center gap-3">
+              <span class="text-xl">⚙️</span>
+              <div>
+                <div class="text-sm font-semibold text-white">运营效率</div>
+                <div class="text-xs text-[#8896B0] mt-0.5">日程 · 纪要 · 协作</div>
+              </div>
+            </div>
+          </div>
+          <div class="scenario-tab rounded-lg px-4 py-3" onclick="showScenario(6)">
+            <div class="flex items-center gap-3">
+              <span class="text-xl">🏛️</span>
+              <div>
+                <div class="text-sm font-semibold text-white">机构情报</div>
+                <div class="text-xs text-[#8896B0] mt-0.5">竞品 · 动向 · 市场</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT CONTENT AREA -->
+    <div class="flex-1 min-w-0">
+
+      <!-- SCENARIO 0: 投前研究 -->
+      <div id="scenario-0" class="scenario-content">
+        <div class="mb-8">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="text-3xl">🔍</span>
+            <div>
+              <h2 class="text-2xl font-bold">投前研究</h2>
+              <p class="text-[#8896B0] text-sm mt-1">行业研究 · 赛道分析 · 标的发现</p>
+            </div>
+          </div>
+          <p class="text-[#8896B0] leading-relaxed">
+            从赛道扫描到标的发现，数字员工整合博查搜索、36氪、鲸准等数据源，自动生成结构化研究报告，让 FA 两小时的工作，五分钟交付。
+          </p>
+        </div>
+
+        <!-- WORKFLOW -->
+        <div class="card rounded-2xl p-6 mb-6">
+          <h3 class="text-sm font-semibold text-[#8896B0] uppercase tracking-wider mb-5">工作流程</h3>
+          <div class="flex flex-col gap-0">
+            <div class="flow-step flex gap-4 pb-6">
+              <div class="w-10 h-10 rounded-full bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-sm font-bold text-indigo-400 flex-shrink-0">1</div>
+              <div class="pt-1">
+                <div class="text-sm font-semibold mb-1">用户输入</div>
+                <div class="text-sm text-[#8896B0]">在飞书发送：「帮我研究一下国内 AI Agent 基础设施赛道，重点关注有 B 轮以上融资的企业」</div>
+              </div>
+            </div>
+            <div class="flow-step flex gap-4 pb-6">
+              <div class="w-10 h-10 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-sm font-bold text-amber-400 flex-shrink-0">2</div>
+              <div class="pt-1">
+                <div class="text-sm font-semibold mb-1">AI 执行</div>
+                <div class="text-sm text-[#8896B0]">数字员工并行调用：博查 AI 搜索扫描最新融资动态 → 鲸准数据库拉取标的列表 → 36氪/虎嗅抓取行业报道 → 整合分析生成结构化报告</div>
+              </div>
+            </div>
+            <div class="flow-step flex gap-4">
+              <div class="w-10 h-10 rounded-full bg-green-500/20 border border-green-500/40 flex items-center justify-center text-sm font-bold text-green-400 flex-shrink-0">3</div>
+              <div class="pt-1">
+                <div class="text-sm font-semibold mb-1">输出结果</div>
+                <div class="text-sm text-[#8896B0]">返回飞书文档：赛道全景图、代表标的列表（含融资阶段/主要投资方/官网）、行业判断框架、推荐关注 3 家</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHAT DEMO -->
+        <div class="card rounded-2xl p-6 mb-6">
+          <h3 class="text-sm font-semibold text-[#8896B0] uppercase tracking-wider mb-5">典型对话示例</h3>
+          <div class="flex flex-col gap-4">
+            <div class="flex justify-end">
+              <div class="chat-bubble-user px-4 py-3 text-sm max-w-sm">
+                帮我扫一下医疗 AI 赛道，重点找有大三甲医院合作的公司，最近 6 个月有新闻的优先
+              </div>
+            </div>
+            <div class="flex gap-3">
+              <div class="w-8 h-8 rounded-full bg-indigo-500/30 border border-indigo-500/50 flex items-center justify-center text-xs font-bold text-indigo-300 flex-shrink-0">IC</div>
+              <div class="chat-bubble-ai px-4 py-4 text-sm max-w-lg">
+                <div class="text-[#32D583] font-semibold mb-2">📊 医疗 AI 赛道扫描报告</div>
+                <div class="text-[#8896B0] text-xs mb-3">数据来源：博查 AI 搜索 · 鲸准数据库 · 36氪 · 虎嗅</div>
+                <div class="font-semibold mb-1">赛道概况</div>
+                <p class="text-[#8896B0] mb-3">2024年国内医疗AI融资事件共47起，总额超50亿，影像AI、病历结构化、AI问诊三个方向占比超70%。</p>
+                <div class="font-semibold mb-2">重点标的（有三甲合作 + 近6月动态）</div>
+                <div class="flex flex-col gap-2 mb-3">
+                  <div class="bg-[#1A2744] rounded-lg p-2.5">
+                    <div class="font-semibold text-xs">推想科技 · B+ 轮</div>
+                    <div class="text-[#8896B0] text-xs mt-1">合作医院：华西医院、协和北京 | 2024-11 完成新一轮战投，引入三甲医院直投</div>
+                  </div>
+                  <div class="bg-[#1A2744] rounded-lg p-2.5">
+                    <div class="font-semibold text-xs">森亿智能 · C 轮</div>
+                    <div class="text-[#8896B0] text-xs mt-1">合作医院：全国超400家 | 2024-10 与阿里健康达成战略合作</div>
+                  </div>
+                </div>
+                <div class="text-[#8896B0] text-xs">...共找到 12 家符合条件的标的，完整版本已写入飞书文档</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SKILLS -->
+        <div class="card rounded-2xl p-6">
+          <h3 class="text-sm font-semibold text-[#8896B0] uppercase tracking-wider mb-4">调用的 Skills</h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="skill-chip">sector-overview 赛道全景</span>
+            <span class="skill-chip">deal-screening 标的筛选</span>
+            <span class="skill-chip">competitive-analysis 竞争分析</span>
+            <span class="skill-chip">thesis-tracker 投资主题追踪</span>
+            <span class="skill-chip">idea-generation 找投资机会</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENARIO 1: 尽职调查 -->
+      <div id="scenario-1" class="scenario-content hidden">
+        <div class="mb-8">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="text-3xl">📋</span>
+            <div>
+              <h2 class="text-2xl font-bold">尽职调查</h2>
+              <p class="text-[#8896B0] text-sm mt-1">DD 清单 · 财务估值 · IC Memo 初稿</p>
+            </div>
+          </div>
+          <p class="text-[#8896B0] leading-relaxed">
+            将 DD 工作流标准化，自动生成问题清单、测算财务模型、起草 IC Memo 初稿，让分析师从重复劳动中解放，专注核心判断。
+          </p>
+        </div>
+        <div class="card rounded-2xl p-6 mb-6">
+          <h3 class="text-sm font-semibold text-[#8896B0] uppercase tracking-wider mb-5">工作流程</h3>
+          <div class="flex flex-col gap-0">
+            <div class="flow-step flex gap-4 pb-6">
+              <div class="w-10 h-10 rounded-full bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-sm font-bold text-indigo-400 flex-shrink-0">1</div>
+              <div class="pt-1">
+                <div class="text-sm font-semibold mb-1">用户输入</div>
+                <div class="text-sm text-[#8896B0]">发送 BP PDF 或公司名称，说明「帮我启动尽调流程，重点核查团队背景和商业模式」</div>
+              </div>
+            </div>
+            <div class="flow-step flex gap-4 pb-6">
+              <div class="w-10 h-10 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-sm font-bold text-amber-400 flex-shrink-0">2</div>
+              <div class="pt-1">
+                <div class="text-sm font-semibold mb-1">AI 执行</div>
+                <div class="text-sm text-[#8896B0]">解析 BP → 生成定制化 DD 清单 → 调用天眼查核查工商/股权 → 搜索创始人公开背景 → 构建财务测算框架 → 起草 IC Memo 结构</div>
+              </div>
+            </div>
+            <div class="flow-step flex gap-4">
+              <div class="w-10 h-10 rounded-full bg-green-500/20 border border-green-500/40 flex items-center justify-center text-sm font-bold text-green-400 flex-shrink-0">3</div>
+              <div class="pt-1">
+                <div class="text-sm font-semibold mb-1">输出结果</div>
+                <div class="text-sm text-[#8896B0]">输出：DD 问题清单（按优先级排序）+ 主要风险点标注 + IC Memo 初稿框架 + 下一步行动建议</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card rounded-2xl p-6 mb-6">
+          <h3 class="text-sm font-semibold text-[#8896B0] uppercase tracking-wider mb-5">典型对话示例</h3>
+          <div class="flex flex-col gap-4">
+            <div class="flex justify-end">
+              <div class="chat-bubble-user px-4 py-3 text-sm max-w-sm">
+                [附件: XX科技BP.pdf] 帮我出一份 DD 清单，他们做 SaaS 给制造业，这个赛道我们之前没投过
+              </div>
+            </div>
+            <div class="flex gap-3">
+              <div class="w-8 h-8 rounded-full bg-indigo-500/30 border border-indigo-500/50 flex items-center justify-center text-xs font-bold text-indigo-300 flex-shrink-0">IC</div>
+              <div class="chat-bubble-ai px-4 py-4 text-sm max-w-lg">
+                <div class="text-[#32D583] font-semibold mb-2">📋 XX科技 尽调清单（制造业 SaaS）</div>
+                <div class="font-semibold text-xs mb-2 text-amber-400">🔴 高优先级（第一轮必问）</div>
+                <div class="flex flex-col gap-1 mb-3 text-[#8896B0] text-xs">
+                  <div>1. 现有客户 ARR 构成？Top 3 客户收入占比？</div>
+                  <div>2. NRR（净收入留存率）过去12个月数字？</div>
+                  <div>3. 销售周期多长？POC 到付款平均几个月？</div>
+                  <div>4. 核心产品功能是否可被大厂（用友/金蝶）复制？</div>
+                </div>
+                <div class="font-semibold text-xs mb-2 text-yellow-400">🟡 次优先级（第二轮深入）</div>
+                <div class="flex flex-col gap-1 text-[#8896B0] text-xs">
+                  <div>5. 创始团队制造业背景验证（已搜索：CEO 前海尔，CTO 前西门子OT）</div>
+                  <div>6. 当前 ACV 及未来12个月管道合同总额...</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card rounded-2xl p-6">
+          <h3 class="text-sm font-semibold text-[#8896B0] uppercase tracking-wider mb-4">调用的 Skills</h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="skill-chip">dd-checklist DD清单生成</span>
+            <span class="skill-chip">unit-economics 单元经济学</span>
+            <span class="skill-chip">returns-analysis 回报测算</span>
+            <span class="skill-chip">ic-memo IC Memo起草</span>
+            <span class="skill-chip">competitive-analysis 竞争壁垒</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENARIO 2: 投后管理 -->
+      <div id="scenario-2" class="scenario-content hidden">
+        <div class="mb-8">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="text-3xl">📈</span>
+            <div>
+              <h2 class="text-2xl font-bold">投后管理</h2>
+              <p class="text-[#8896B0] text-sm mt-1">被投数据追踪 · 定期报告 · 增值资源对接</p>
+            </div>
+          </div>
+          <p class="text-[#8896B0] leading-relaxed">
+            自动汇总被投企业经营数据，生成月度/季度报告，实时监控关键指标异动，让投后团队把时间花在真正的增值服务上。
+          </p>
+        </div>
+        <div class="card rounded-2xl p-6 mb-6">
+          <h3 class="text-sm font-semibold text-[#8896B0] uppercase tracking-wider mb-5">工作流程</h3>
+          <div class="flex flex-col gap-0">
+            <div class="flow-step flex gap-4 pb-6">
+              <div class="w-10 h-10 rounded-full bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-sm font-bold text-indigo-400 flex-shrink-0">1</div>
+              <div class="pt-1">
+                <div class="text-sm font-semibold mb-1">用户输入</div>
+                <div class="text-sm text-[#8896B0]">「整理一下本季度被投企业的经营情况，有异常的标出来，准备给 LP 的季报」</div>
+              </div>
+            </div>
+            <div class="flow-step flex gap-4 pb-6">
+              <div class="w-10 h-10 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-sm font-bold text-amber-400 flex-shrink-0">2</div>
+              <div class="pt-1">
+                <div class="text-sm font-semibold mb-1">AI 执行</div>
+                <div class="text-sm text-[#8896B0]">读取团队共享记忆中的被投数据 → 对比上季度关键指标 → 搜索各被投公司近期公开动态 → 识别异动/亮点 → 起草季报框架</div>
+              </div>
+            </div>
+            <div class="flow-step flex gap-4">
+              <div class="w-10 h-10 rounded-full bg-green-500/20 border border-green-500/40 flex items-center justify-center text-sm font-bold text-green-400 flex-shrink-0">3</div>
+              <div class="pt-1">
+                <div class="text-sm font-semibold mb-1">输出结果</div>
+                <div class="text-sm text-[#8896B0]">季度报告初稿（含组合概览、个案分析、亮点/风险标注、估值变动），直接可提交 LP 审阅</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card rounded-2xl p-6 mb-6">
+          <h3 class="text-sm font-semibold text-[#8896B0] uppercase tracking-wider mb-5">典型对话示例</h3>
+          <div class="flex flex-col gap-4">
+            <div class="flex justify-end">
+              <div class="chat-bubble-user px-4 py-3 text-sm max-w-sm">A 公司上个月说他们 ARR 破千万了，帮我看看最近有没有相关新闻，顺便更新一下组合数据</div>
+            </div>
+            <div class="flex gap-3">
+              <div class="w-8 h-8 rounded-full bg-indigo-500/30 border border-indigo-500/50 flex items-center justify-center text-xs font-bold text-indigo-300 flex-shrink-0">IC</div>
+              <div class="chat-bubble-ai px-4 py-4 text-sm max-w-lg">
+                <div class="text-[#32D583] font-semibold mb-2">✅ A 公司动态更新</div>
+                <div class="font-semibold text-xs mb-2">近期公开信息</div>
+                <div class="text-[#8896B0] text-xs mb-3">搜索到 2 条相关报道：<br/>• 36氪 2024-12-03：「A 公司完成千万 ARR 里程碑，客户数突破200家」<br/>• IT桔子：股权结构无变更</div>
+                <div class="font-semibold text-xs mb-2">组合数据已更新</div>
+                <div class="bg-[#1A2744] rounded-lg p-2.5 text-xs text-[#8896B0]">
+                  ARR: <span class="text-white">¥1,100万</span> (+10% MoM)<br/>
+                  客户数: <span class="text-white">200+</span><br/>
+                  下次跟进: <span class="text-[#32D583]">建议 Q1 推进 B 轮资料准备</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card rounded-2xl p-6">
+          <h3 class="text-sm font-semibold text-[#8896B0] uppercase tracking-wider mb-4">调用的 Skills</h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="skill-chip">portfolio-monitor 被投监控</span>
+            <span class="skill-chip">value-creation-plan 增值计划</span>
+            <span class="skill-chip">returns-analysis 估值测算</span>
+            <span class="skill-chip">company-monitor 公司动态</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENARIO 3: IR管理 -->
+      <div id="scenario-3" class="scenario-content hidden">
+        <div class="mb-8">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="text-3xl">🤝</span>
+            <div>
+              <h2 class="text-2xl font-bold">IR 管理</h2>
+              <p class="text-[#8896B0] text-sm mt-1">LP 关系 · 定期报告 · 募资材料</p>
+            </div>
+          </div>
+          <p class="text-[#8896B0] leading-relaxed">
+            从 LP 问询到季报起草，从投资人 deck 到 DD 问题回复，数字员工帮 IR 团队处理高频繁琐事务，让人专注于关系维护。
+          </p>
+        </div>
+        <div class="card rounded-2xl p-6 mb-6">
+          <h3 class="text-sm font-semibold text-[#8896B0] uppercase tracking-wider mb-5">工作流程</h3>
+          <div class="flex flex-col gap-0">
+            <div class="flow-step flex gap-4 pb-6">
+              <div class="w-10 h-10 rounded-full bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-sm font-bold text-indigo-400 flex-shrink-0">1</div>
+              <div class="pt-1">
+                <div class="text-sm font-semibold mb-1">用户输入</div>
+                <div class="text-sm text-[#8896B0]">「XX 母基金发来了一堆问题，帮我整理并起草回复，附上上季度的核心数据」</div>
+              </div>
+            </div>
+            <div class="flow-step flex gap-4 pb-6">
+              <div class="w-10 h-10 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-sm font-bold text-amber-400 flex-shrink-0">2</div>
+              <div class="pt-1">
+                <div class="text-sm font-semibold mb-1">AI 执行</div>
+                <div class="text-sm text-[#8896B0]">解析 LP 问题清单 → 从团队记忆提取相关数据 → 生成标准化回复草稿 → 标注需要人工核实的敏感数据项</div>
+              </div>
+            </div>
+            <div class="flow-step flex gap-4">
+              <div class="w-10 h-10 rounded-full bg-green-500/20 border border-green-500/40 flex items-center justify-center text-sm font-bold text-green-400 flex-shrink-0">3</div>
+              <div class="pt-1">
+                <div class="text-sm font-semibold mb-1">输出结果</div>
+                <div class="text-sm text-[#8896B0]">LP 问题逐条回复草稿 + 数据来源标注 + 人工复核清单（敏感数据/尚未披露内容）</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card rounded-2xl p-6 mb-6">
+          <h3 class="text-sm font-semibold text-[#8896B0] uppercase tracking-wider mb-5">典型对话示例</h3>
+          <div class="flex flex-col gap-4">
+            <div class="flex justify-end">
+              <div class="chat-bubble-user px-4 py-3 text-sm max-w-sm">LP 问我们现在 DPI 是多少，还有组合里有没有在二级流通的项目，帮我整理一下回复</div>
+            </div>
+            <div class="flex gap-3">
+              <div class="w-8 h-8 rounded-full bg-indigo-500/30 border border-indigo-500/50 flex items-center justify-center text-xs font-bold text-indigo-300 flex-shrink-0">IC</div>
+              <div class="chat-bubble-ai px-4 py-4 text-sm max-w-lg">
+                <div class="text-[#32D583] font-semibold mb-3">📄 LP 问询回复草稿</div>
+                <div class="font-semibold text-xs mb-1">关于 DPI</div>
+                <p class="text-[#8896B0] text-xs mb-3">「截至本季度末，基金 DPI 为 X.XX（⚠️ 请核实最新数字），其中已退出项目 N 个，实现现金回报 X 亿元...」</p>
+                <div class="font-semibold text-xs mb-1">关于二级流通项目</div>
+                <p class="text-[#8896B0] text-xs mb-2">「当前组合中 A 公司已于北交所上市，B 公司科创板在审（⚠️ 上市时间线需确认最新进度）...」</p>
+                <div class="bg-amber-500/10 border border-amber-500/20 rounded-lg p-2.5 text-xs text-amber-400">
+                  ⚠️ 需人工核实：DPI 精确数字、B 公司 IPO 最新状态
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card rounded-2xl p-6">
+          <h3 class="text-sm font-semibold text-[#8896B0] uppercase tracking-wider mb-4">调用的 Skills</h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="skill-chip">ir-report LP报告</span>
+            <span class="skill-chip">lp-communication LP沟通</span>
+            <span class="skill-chip">fundraising-deck 募资材料</span>
+            <span class="skill-chip">returns-analysis 回报分析</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENARIO 4: 风险监控 -->
+      <div id="scenario-4" class="scenario-content hidden">
+        <div class="mb-8">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="text-3xl">🛡️</span>
+            <div>
+              <h2 class="text-2xl font-bold">风险监控</h2>
+              <p class="text-[#8896B0] text-sm mt-1">舆情预警 · 合规监测 · 异常识别</p>
+            </div>
+          </div>
+          <p class="text-[#8896B0] leading-relaxed">
+            7×24 小时监控被投企业舆情、负面新闻、政策变化，在风险扩大前主动预警，让投资团队在第一时间掌握信息，而不是被动接受坏消息。
+          </p>
+        </div>
+        <div class="card rounded-2xl p-6 mb-6">
+          <h3 class="text-sm font-semibold text-[#8896B0] uppercase tracking-wider mb-5">工作流程</h3>
+          <div class="flex flex-col gap-0">
+            <div class="flow-step flex gap-4 pb-6">
+              <div class="w-10 h-10 rounded-full bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-sm font-bold text-indigo-400 flex-shrink-0">🔄</div>
+              <div class="pt-1">
+                <div class="text-sm font-semibold mb-1">定时触发（每日）</div>
+                <div class="text-sm text-[#8896B0]">每日早 8:00 自动运行，无需手动触发。也可随时调用询问特定公司状态。</div>
+              </div>
+            </div>
+            <div class="flow-step flex gap-4 pb-6">
+              <div class="w-10 h-10 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-sm font-bold text-amber-400 flex-shrink-0">2</div>
+              <div class="pt-1">
+                <div class="text-sm font-semibold mb-1">AI 执行</div>
+                <div class="text-sm text-[#8896B0]">扫描全组合被投企业 → 抓取负面关键词（裁员/欠款/诉讼/监管处罚）→ 评估风险等级 → 仅在有异常时推送预警</div>
+              </div>
+            </div>
+            <div class="flow-step flex gap-4">
+              <div class="w-10 h-10 rounded-full bg-green-500/20 border border-green-500/40 flex items-center justify-center text-sm font-bold text-green-400 flex-shrink-0">3</div>
+              <div class="pt-1">
+                <div class="text-sm font-semibold mb-1">输出结果</div>
+                <div class="text-sm text-[#8896B0]">有异常时推送高优预警（含风险等级/信息来源/建议动作），无异常则沉默不打扰</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card rounded-2xl p-6 mb-6">
+          <h3 class="text-sm font-semibold text-[#8896B0] uppercase tracking-wider mb-5">典型预警示例</h3>
+          <div class="flex flex-col gap-4">
+            <div class="flex gap-3">
+              <div class="w-8 h-8 rounded-full bg-red-500/30 border border-red-500/50 flex items-center justify-center text-xs font-bold text-red-300 flex-shrink-0">⚠</div>
+              <div class="chat-bubble-ai px-4 py-4 text-sm max-w-lg border-red-500/20">
+                <div class="text-red-400 font-semibold mb-2">🔴 高优预警 · B公司</div>
+                <div class="text-[#8896B0] text-xs mb-1">检测时间：今日 08:12</div>
+                <div class="font-semibold text-xs mb-2">异常信息</div>
+                <p class="text-[#8896B0] text-xs mb-3">天眼查发现 B 公司于 2024-12-18 新增 1 条民事判决（劳动纠纷），涉案金额约 120 万元；同日虎嗅出现「B 公司大规模裁员」相关讨论帖（400+ 转发）。</p>
+                <div class="font-semibold text-xs mb-2">建议动作</div>
+                <div class="flex flex-col gap-1 text-xs text-[#8896B0]">
+                  <div>1. 今日联系 B 公司 CFO 核实情况</div>
+                  <div>2. 查看最近一期管理层月报</div>
+                  <div>3. 暂缓参与 B 公司正在进行的新一轮跟投讨论</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card rounded-2xl p-6">
+          <h3 class="text-sm font-semibold text-[#8896B0] uppercase tracking-wider mb-4">调用的 Skills</h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="skill-chip">public-sentiment 舆情监控</span>
+            <span class="skill-chip">company-monitor 企业动态</span>
+            <span class="skill-chip">risk-alert 风险预警</span>
+            <span class="skill-chip">compliance-check 合规检查</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENARIO 5: 运营效率 -->
+      <div id="scenario-5" class="scenario-content hidden">
+        <div class="mb-8">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="text-3xl">⚙️</span>
+            <div>
+              <h2 class="text-2xl font-bold">运营效率</h2>
+              <p class="text-[#8896B0] mt-1 text-sm">日程管理 · 会议纪要 · 飞书自动化</p>
+            </div>
+          </div>
+          <p class="text-[#8896B0] leading-relaxed">
+            与飞书深度集成，自动整理会议纪要、创建日程、发送提醒、生成周报，让团队的协作效率提升不止一个档次。
+          </p>
+        </div>
+        <div class="card rounded-2xl p-6 mb-6">
+          <h3 class="text-sm font-semibold text-[#8896B0] uppercase tracking-wider mb-5">工作流程</h3>
+          <div class="flex flex-col gap-0">
+            <div class="flow-step flex gap-4 pb-6">
+              <div class="w-10 h-10 rounded-full bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-sm font-bold text-indigo-400 flex-shrink-0">1</div>
+              <div class="pt-1">
+                <div class="text-sm font-semibold mb-1">用户输入</div>
+                <div class="text-sm text-[#8896B0]">「帮我安排下周二下午三点和 C 公司创始人的见面，先发一个会议邀请，提醒我周一提前准备问题」</div>
+              </div>
+            </div>
+            <div class="flow-step flex gap-4 pb-6">
+              <div class="w-10 h-10 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-sm font-bold text-amber-400 flex-shrink-0">2</div>
+              <div class="pt-1">
+                <div class="text-sm font-semibold mb-1">AI 执行</div>
+                <div class="text-sm text-[#8896B0]">在飞书日历创建日程 → 发送会议邀请 → 设置周一提醒 → 从记忆中提取 C 公司背景 → 提前生成会议准备清单</div>
+              </div>
+            </div>
+            <div class="flow-step flex gap-4">
+              <div class="w-10 h-10 rounded-full bg-green-500/20 border border-green-500/40 flex items-center justify-center text-sm font-bold text-green-400 flex-shrink-0">3</div>
+              <div class="pt-1">
+                <div class="text-sm font-semibold mb-1">输出结果</div>
+                <div class="text-sm text-[#8896B0]">确认日程已创建，周一早 9 点会推送会议准备提醒及建议问题清单</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card rounded-2xl p-6 mb-6">
+          <h3 class="text-sm font-semibold text-[#8896B0] uppercase tracking-wider mb-5">典型对话示例</h3>
+          <div class="flex flex-col gap-4">
+            <div class="flex justify-end">
+              <div class="chat-bubble-user px-4 py-3 text-sm max-w-sm">今天 10 点的项目 review 会议录音整理一下，做成会议纪要，把 action items 单独列出来发给相关人</div>
+            </div>
+            <div class="flex gap-3">
+              <div class="w-8 h-8 rounded-full bg-indigo-500/30 border border-indigo-500/50 flex items-center justify-center text-xs font-bold text-indigo-300 flex-shrink-0">IC</div>
+              <div class="chat-bubble-ai px-4 py-4 text-sm max-w-lg">
+                <div class="text-[#32D583] font-semibold mb-2">📝 会议纪要已生成</div>
+                <div class="text-xs text-[#8896B0] mb-3">项目 Review 会议 · 2024-12-19 10:00-11:30 · 参会：王总、李总、小张、小李</div>
+                <div class="font-semibold text-xs mb-2">Action Items</div>
+                <div class="flex flex-col gap-1.5 text-xs">
+                  <div class="bg-[#1A2744] rounded p-2">
+                    <span class="text-indigo-400 font-semibold">@小张</span> <span class="text-[#8896B0]">本周五前补充 A 公司财务模型 V3</span>
+                  </div>
+                  <div class="bg-[#1A2744] rounded p-2">
+                    <span class="text-indigo-400 font-semibold">@小李</span> <span class="text-[#8896B0]">联系 B 公司 CEO 安排下周实地拜访</span>
+                  </div>
+                  <div class="bg-[#1A2744] rounded p-2">
+                    <span class="text-indigo-400 font-semibold">@王总</span> <span class="text-[#8896B0]">确认 C 轮跟投决策（deadline: 周三）</span>
+                  </div>
+                </div>
+                <div class="text-[#8896B0] text-xs mt-2">✅ 已分别 @相关人发送对应 Action Item</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card rounded-2xl p-6">
+          <h3 class="text-sm font-semibold text-[#8896B0] uppercase tracking-wider mb-4">调用的 Skills</h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="skill-chip">meeting-minutes 会议纪要</span>
+            <span class="skill-chip">calendar-assistant 日程管理</span>
+            <span class="skill-chip">weekly-report 周报生成</span>
+            <span class="skill-chip">task-assign 任务分发</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENARIO 6: 机构情报 -->
+      <div id="scenario-6" class="scenario-content hidden">
+        <div class="mb-8">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="text-3xl">🏛️</span>
+            <div>
+              <h2 class="text-2xl font-bold">机构情报</h2>
+              <p class="text-[#8896B0] text-sm mt-1">竞品动向 · 市场情报 · 行业日报</p>
+            </div>
+          </div>
+          <p class="text-[#8896B0] leading-relaxed">
+            每日自动推送 PE/VC 行业动态：同行机构新动向、热门赛道投融资事件、政策变化，让你坐在办公室就能掌握市场全局。
+          </p>
+        </div>
+        <div class="card rounded-2xl p-6 mb-6">
+          <h3 class="text-sm font-semibold text-[#8896B0] uppercase tracking-wider mb-5">工作流程</h3>
+          <div class="flex flex-col gap-0">
+            <div class="flow-step flex gap-4 pb-6">
+              <div class="w-10 h-10 rounded-full bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-sm font-bold text-indigo-400 flex-shrink-0">🔄</div>
+              <div class="pt-1">
+                <div class="text-sm font-semibold mb-1">定时触发（每日）</div>
+                <div class="text-sm text-[#8896B0]">每日 8:30 自动推送 PE/VC 行业日报。也可指定查某个机构、某个赛道的最新动向。</div>
+              </div>
+            </div>
+            <div class="flow-step flex gap-4 pb-6">
+              <div class="w-10 h-10 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-sm font-bold text-amber-400 flex-shrink-0">2</div>
+              <div class="pt-1">
+                <div class="text-sm font-semibold mb-1">AI 执行</div>
+                <div class="text-sm text-[#8896B0]">整合 36氪/虎嗅/X 多数据源 → 按标签分类（投融资/政策/机构动向）→ AI 提炼要点 → 去重排序 → 生成结构化日报</div>
+              </div>
+            </div>
+            <div class="flow-step flex gap-4">
+              <div class="w-10 h-10 rounded-full bg-green-500/20 border border-green-500/40 flex items-center justify-center text-sm font-bold text-green-400 flex-shrink-0">3</div>
+              <div class="pt-1">
+                <div class="text-sm font-semibold mb-1">输出结果</div>
+                <div class="text-sm text-[#8896B0]">5-10 条精选 PE/VC 行业动态，每条含信息来源、简要分析及与自身业务的关联度评估</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card rounded-2xl p-6 mb-6">
+          <h3 class="text-sm font-semibold text-[#8896B0] uppercase tracking-wider mb-5">典型日报示例</h3>
+          <div class="flex gap-3">
+            <div class="w-8 h-8 rounded-full bg-indigo-500/30 border border-indigo-500/50 flex items-center justify-center text-xs font-bold text-indigo-300 flex-shrink-0">IC</div>
+            <div class="chat-bubble-ai px-4 py-4 text-sm flex-1">
+              <div class="text-[#32D583] font-semibold mb-1">📰 PE/VC 行业日报 · 12月19日</div>
+              <div class="text-[#8896B0] text-xs mb-4">数据来源：36氪 · 虎嗅 · X/Twitter · AMAC</div>
+              <div class="flex flex-col gap-3">
+                <div class="border-l-2 border-indigo-500/50 pl-3">
+                  <div class="text-xs font-semibold mb-1">🔥 投融资动态</div>
+                  <p class="text-[#8896B0] text-xs">红杉领投某智算公司 B 轮 5 亿，本次估值 30 亿；这是本月第 3 起 AI 基础设施大额融资，AI 算力赛道竞争加剧。</p>
+                </div>
+                <div class="border-l-2 border-amber-500/50 pl-3">
+                  <div class="text-xs font-semibold mb-1">📋 政策动向</div>
+                  <p class="text-[#8896B0] text-xs">发改委发布《私募股权基金监管指引（征求意见稿）》，拟加强对 VCPE 募投管退全流程的信披要求，预计 Q2 2025 正式落地。</p>
+                </div>
+                <div class="border-l-2 border-green-500/50 pl-3">
+                  <div class="text-xs font-semibold mb-1">🏛️ 机构动向</div>
+                  <p class="text-[#8896B0] text-xs">高瓴完成新一期人民币基金备案，规模 80 亿；同期，某头部 VC 传出 GP 变动，多名合伙人出走创立新基金。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card rounded-2xl p-6">
+          <h3 class="text-sm font-semibold text-[#8896B0] uppercase tracking-wider mb-4">调用的 Skills</h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="skill-chip">pevc-daily PE/VC日报</span>
+            <span class="skill-chip">industry-radar 行业雷达</span>
+            <span class="skill-chip">institution-profiling 机构画像</span>
+            <span class="skill-chip">amac-intelligence AMAC情报</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<section class="py-20 px-8">
+  <div class="max-w-3xl mx-auto text-center">
+    <div class="divider mb-16"></div>
+    <h2 class="text-3xl font-bold mb-4 tracking-tight">准备好给投资团队配一个数字员工了吗？</h2>
+    <p class="text-[#8896B0] mb-8">申请演示，我们为您定制适合机构规模的部署方案</p>
+    <div class="flex items-center justify-center gap-4">
+      <button class="btn-primary font-semibold px-8 py-4 rounded-xl text-white">申请演示</button>
+      <a href="pricing.html" class="btn-ghost font-semibold px-8 py-4 rounded-xl text-[#8896B0]">查看定价方案 →</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="border-t border-white/5 py-12 px-8">
+  <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+    <div class="flex items-center gap-2.5">
+      <div class="w-7 h-7 rounded-lg bg-indigo-500 flex items-center justify-center font-bold text-xs">IC</div>
+      <span class="font-bold text-sm">InvestClaw</span>
+      <span class="text-[#8896B0] text-sm ml-2">为投资人打造的 AI 数字员工平台</span>
+    </div>
+    <div class="flex items-center gap-6 text-sm text-[#8896B0]">
+      <a href="scenarios.html" class="hover:text-white transition-colors">业务场景</a>
+      <a href="features.html" class="hover:text-white transition-colors">产品能力</a>
+      <a href="pricing.html" class="hover:text-white transition-colors">定价</a>
+      <a href="trust.html" class="hover:text-white transition-colors">安全合规</a>
+    </div>
+    <p class="text-xs text-[#4B5563]">© 2025 InvestClaw. 专为 PE/VC 打造</p>
+  </div>
+</footer>
+
+<script>
+  function showScenario(index) {
+    // Hide all
+    document.querySelectorAll('.scenario-content').forEach(el => el.classList.add('hidden'));
+    document.querySelectorAll('.scenario-tab').forEach(el => el.classList.remove('active'));
+    // Show selected
+    document.getElementById('scenario-' + index).classList.remove('hidden');
+    document.querySelectorAll('.scenario-tab')[index].classList.add('active');
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数字员工管控台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+  <style>
+    [x-cloak] { display: none !important; }
+    * { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    
+    /* 侧边栏导航项 */
+    .nav-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 12px; border-radius: 8px; font-size: 14px;
+      cursor: pointer; transition: all 0.15s; color: #646A73;
+      width: 100%; text-align: left; background: transparent; border: none;
+    }
+    .nav-item:hover { background: #F2F3F5; color: #1F2329; }
+    .nav-item.active { background: #EEF3FF; color: #3370FF; font-weight: 500; }
+    .nav-item .nav-icon { width: 20px; height: 20px; flex-shrink: 0; opacity: 0.7; }
+    .nav-item.active .nav-icon { opacity: 1; }
+
+    /* 卡片 */
+    .card { background: #fff; border-radius: 12px; border: 1px solid #E8E8E8; padding: 20px; }
+    .card-sm { background: #fff; border-radius: 10px; border: 1px solid #E8E8E8; padding: 16px; }
+
+    /* 输入框统一样式 */
+    .field {
+      width: 100%; border: 1px solid #DEE0E3; border-radius: 8px;
+      padding: 8px 12px; font-size: 14px; color: #1F2329;
+      transition: border-color 0.15s; outline: none;
+    }
+    .field:focus { border-color: #3370FF; box-shadow: 0 0 0 2px rgba(51,112,255,0.1); }
+    .field::placeholder { color: #BBBFC4; }
+
+    /* 按钮 */
+    .btn-primary {
+      background: #3370FF; color: #fff; border: none; border-radius: 8px;
+      padding: 8px 16px; font-size: 14px; font-weight: 500; cursor: pointer;
+      transition: background 0.15s; white-space: nowrap;
+    }
+    .btn-primary:hover { background: #2860EE; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary {
+      background: #fff; color: #1F2329; border: 1px solid #DEE0E3; border-radius: 8px;
+      padding: 8px 16px; font-size: 14px; cursor: pointer; transition: all 0.15s;
+    }
+    .btn-secondary:hover { background: #F2F3F5; border-color: #C2C4C9; }
+    .btn-ghost {
+      background: transparent; color: #646A73; border: none; border-radius: 8px;
+      padding: 6px 12px; font-size: 14px; cursor: pointer; transition: all 0.15s;
+    }
+    .btn-ghost:hover { background: #F2F3F5; color: #1F2329; }
+    .btn-danger { background: #FFF1F0; color: #F5222D; border: 1px solid #FFA39E; border-radius: 8px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+    .btn-danger:hover { background: #FFCCC7; }
+
+    /* 标签 */
+    .tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 100px; font-size: 12px; font-weight: 500; }
+    .tag-blue { background: #EEF3FF; color: #3370FF; }
+    .tag-green { background: #E8FAEF; color: #00B42A; }
+    .tag-red { background: #FFF1F0; color: #F5222D; }
+    .tag-orange { background: #FFF7E8; color: #FF7D00; }
+    .tag-purple { background: #F5F0FF; color: #7B4FE9; }
+    .tag-gray { background: #F2F3F5; color: #646A73; }
+
+    /* Toggle 开关 */
+    .toggle { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+    .toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .toggle-track {
+      position: absolute; inset: 0; border-radius: 100px; cursor: pointer;
+      transition: background 0.2s; background: #DEE0E3;
+    }
+    .toggle-track::after {
+      content: ''; position: absolute; left: 3px; top: 3px;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: #fff; transition: transform 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .toggle-on .toggle-track { background: #3370FF; }
+    .toggle-on .toggle-track::after { transform: translateX(20px); }
+
+    /* 分割线 */
+    .divider { border: none; border-top: 1px solid #F2F3F5; margin: 0; }
+
+    /* Tab 导航 */
+    .tab-bar { display: flex; gap: 4px; border-bottom: 1px solid #E8E8E8; margin-bottom: 20px; }
+    .tab-btn {
+      padding: 8px 14px; font-size: 14px; color: #646A73; cursor: pointer;
+      border: none; background: none; border-bottom: 2px solid transparent;
+      margin-bottom: -1px; transition: all 0.15s; border-radius: 4px 4px 0 0;
+    }
+    .tab-btn:hover { color: #1F2329; background: #F2F3F5; }
+    .tab-btn.active { color: #3370FF; border-bottom-color: #3370FF; font-weight: 500; }
+
+    /* 表格 */
+    .data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .data-table th { background: #FAFAFA; color: #8F959E; font-weight: 500; font-size: 12px; padding: 10px 16px; text-align: left; border-bottom: 1px solid #E8E8E8; }
+    .data-table td { padding: 12px 16px; border-bottom: 1px solid #F2F3F5; color: #1F2329; vertical-align: middle; }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: #FAFBFF; }
+
+    /* 成员头像 */
+    .avatar { width: 32px; height: 32px; border-radius: 50%; background: #EEF3FF; color: #3370FF; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0; }
+
+    /* 页面标题区 */
+    .page-header { padding: 24px 28px 0; margin-bottom: 20px; }
+    .page-title { font-size: 20px; font-weight: 600; color: #1F2329; }
+    .page-subtitle { font-size: 14px; color: #8F959E; margin-top: 2px; }
+
+    /* 统计卡片 */
+    .stat-card { background: #fff; border-radius: 12px; border: 1px solid #E8E8E8; padding: 20px; }
+    .stat-label { font-size: 13px; color: #8F959E; }
+    .stat-value { font-size: 28px; font-weight: 700; color: #1F2329; line-height: 1.2; margin-top: 4px; }
+
+    /* Modal */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 100; }
+    .modal-box { background: #fff; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); width: 100%; }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; border-bottom: 1px solid #E8E8E8; }
+    .modal-body { padding: 24px; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 24px; border-top: 1px solid #E8E8E8; background: #FAFAFA; border-radius: 0 0 16px 16px; }
+
+    /* Toast */
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 200; background: #1F2329; color: #fff; padding: 12px 20px; border-radius: 10px; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); display: flex; align-items: center; gap: 8px; }
+    .toast-error { position: fixed; top: 20px; right: 20px; z-index: 200; background: #fff; border: 1px solid #FFA39E; color: #F5222D; padding: 12px 16px; border-radius: 10px; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); display: flex; align-items: flex-start; gap: 8px; max-width: 360px; }
+
+    /* 场景卡片 */
+    .scenario-card { background: #fff; border-radius: 12px; border: 1px solid #E8E8E8; padding: 20px; transition: box-shadow 0.15s, border-color 0.15s; }
+    .scenario-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); border-color: #C9D8FF; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #DEE0E3; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #C2C4C9; }
+
+    /* 空状态 */
+    .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 0; color: #8F959E; }
+    .empty-icon { width: 48px; height: 48px; margin-bottom: 12px; opacity: 0.4; }
+
+    /* 表单标签 */
+    .form-label { font-size: 13px; font-weight: 500; color: #1F2329; margin-bottom: 6px; display: block; }
+    .form-desc { font-size: 12px; color: #8F959E; margin-bottom: 6px; }
+
+    /* Provider 列表项 */
+    .provider-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #FAFAFA; border-radius: 8px; border: 1px solid #E8E8E8; }
+
+    /* Skill 卡片 */
+    .skill-icon { width: 36px; height: 36px; border-radius: 8px; background: #EEF3FF; display: flex; align-items: center; justify-content: center; color: #3370FF; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+
+    /* 面包屑 */
+    .breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #8F959E; margin-bottom: 4px; }
+    .breadcrumb a { color: #3370FF; cursor: pointer; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    /* 加载动画 */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner { width: 16px; height: 16px; border: 2px solid #DEE0E3; border-top-color: #3370FF; border-radius: 50%; animation: spin 0.6s linear infinite; display: inline-block; }
+
+    /* 侧边栏分组标题 */
+    .nav-group-label { font-size: 11px; font-weight: 600; color: #BBBFC4; text-transform: uppercase; letter-spacing: 0.05em; padding: 4px 12px; margin-top: 16px; margin-bottom: 2px; }
+
+    .code-text { font-family: "SF Mono", "Fira Code", "Consolas", monospace; font-size: 12px; }
+  </style>
+</head>
+<body class="bg-gray-50" style="background:#F5F6FA;" x-data="portalApp()" x-init="init()" x-cloak>
+
+<!-- ═══ 登录页 ═══════════════════════════════════════════════════════════════ -->
+<div x-show="page === 'login'" class="min-h-screen flex items-center justify-center" style="background: linear-gradient(135deg, #EEF3FF 0%, #F5F6FA 50%, #EEF3FF 100%);">
+  <div style="width:400px;">
+    <!-- Logo区 -->
+    <div class="text-center mb-8">
+      <div style="width:56px;height:56px;background:linear-gradient(135deg,#3370FF,#6499FF);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;box-shadow:0 8px 24px rgba(51,112,255,0.3);">
+        <svg viewBox="0 0 24 24" fill="none" width="28" height="28"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h1 style="font-size:22px;font-weight:700;color:#1F2329;margin:0;">数字员工管控台</h1>
+      <p style="font-size:14px;color:#8F959E;margin-top:6px;">投资行业 AI 数字员工平台</p>
+    </div>
+
+    <!-- 登录卡片 -->
+    <div style="background:#fff;border-radius:16px;padding:32px;box-shadow:0 4px 24px rgba(0,0,0,0.08);border:1px solid #E8E8E8;">
+      <div style="margin-bottom:20px;">
+        <label class="form-label">管理员 Token</label>
+        <input
+          x-model="loginToken"
+          @keydown.enter="doLogin()"
+          type="password"
+          placeholder="输入管理员 Token..."
+          class="field"
+          style="padding:10px 14px;"
+        >
+      </div>
+      <div x-show="loginError" style="background:#FFF1F0;border:1px solid #FFA39E;color:#F5222D;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:16px;" x-text="loginError"></div>
+      <button
+        @click="doLogin()"
+        :disabled="loginLoading"
+        class="btn-primary"
+        style="width:100%;padding:10px 16px;font-size:15px;"
+      >
+        <span x-show="!loginLoading">进入管控台</span>
+        <span x-show="loginLoading" style="display:flex;align-items:center;justify-content:center;gap:8px;"><span class="spinner" style="border-color:#ffffff55;border-top-color:#fff;"></span>验证中...</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 主界面 ═══════════════════════════════════════════════════════════════ -->
+<div x-show="page !== 'login'" class="flex h-screen overflow-hidden">
+
+  <!-- 侧边栏 -->
+  <aside style="width:220px;background:#fff;border-right:1px solid #E8E8E8;display:flex;flex-direction:column;flex-shrink:0;">
+    <!-- Logo -->
+    <div style="padding:18px 16px;border-bottom:1px solid #F2F3F5;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:36px;height:36px;background:linear-gradient(135deg,#3370FF,#6499FF);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <div style="font-size:14px;font-weight:600;color:#1F2329;line-height:1.2;">数字员工平台</div>
+          <div style="font-size:11px;color:#8F959E;margin-top:1px;" x-text="isSuperAdmin() ? '超级管理员' : (user?.tenant_name || '租户管理员')"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 导航 -->
+    <nav style="flex:1;padding:12px 8px;overflow-y:auto;">
+      <div class="nav-group-label">工作台</div>
+      <button @click="navTo('dashboard')" :class="page==='dashboard' ? 'active' : ''" class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M2 4a2 2 0 012-2h3a2 2 0 012 2v3a2 2 0 01-2 2H4a2 2 0 01-2-2V4zm9 0a2 2 0 012-2h3a2 2 0 012 2v3a2 2 0 01-2 2h-3a2 2 0 01-2-2V4zM2 13a2 2 0 012-2h3a2 2 0 012 2v3a2 2 0 01-2 2H4a2 2 0 01-2-2v-3zm9 0a2 2 0 012-2h3a2 2 0 012 2v3a2 2 0 01-2 2h-3a2 2 0 01-2-2v-3z"/></svg>
+        <span>仪表盘</span>
+      </button>
+      <button @click="navTo('appstore')" :class="page==='appstore' || page==='scenario-config' ? 'active' : ''" class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M4 3a2 2 0 100 4h12a2 2 0 100-4H4zM3 8h14v7a2 2 0 01-2 2H5a2 2 0 01-2-2V8zm5 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z"/></svg>
+        <span>App Store</span>
+      </button>
+      <button @click="navTo('skills')" :class="page==='skills' ? 'active' : ''" class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/></svg>
+        <span>技能库</span>
+      </button>
+
+      <div class="nav-group-label" x-show="isSuperAdmin()">管理</div>
+      <button x-show="isSuperAdmin()" @click="navTo('tenants')" :class="page==='tenants' ? 'active' : ''" class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-2a1 1 0 00-1-1H9a1 1 0 00-1 1v2a1 1 0 01-1 1H4a1 1 0 110-2V4zm3 1h2v2H7V5zm2 4H7v2h2V9zm2-4h2v2h-2V5zm2 4h-2v2h2V9z"/></svg>
+        <span>租户管理</span>
+      </button>
+      <button @click="navTo('audit')" :class="page==='audit' ? 'active' : ''" class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"/></svg>
+        <span>审计日志</span>
+      </button>
+    </nav>
+
+    <!-- 底部 -->
+    <div style="padding:12px 8px;border-top:1px solid #F2F3F5;">
+      <button @click="logout()" class="nav-item" style="color:#8F959E;">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg>
+        <span>退出登录</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- 主内容区 -->
+  <main style="flex:1;overflow-y:auto;background:#F5F6FA;">
+
+    <!-- 全局错误提示 -->
+    <div x-show="globalError" x-transition class="toast-error">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="#F5222D" style="flex-shrink:0;margin-top:1px;"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+      <span style="flex:1;" x-text="globalError"></span>
+      <button @click="globalError=''" style="color:#BBBFC4;background:none;border:none;cursor:pointer;padding:0;margin-left:8px;font-size:16px;">&times;</button>
+    </div>
+
+    <!-- 全局成功提示 -->
+    <div x-show="globalMsg" x-cloak class="toast">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="#52C41A"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+      <span x-text="globalMsg"></span>
+    </div>
+
+    <!-- ── Dashboard ─────────────────────────────────────────────────── -->
+    <div x-show="page === 'dashboard'" style="padding:28px;">
+      <div class="page-header" style="padding:0 0 20px;">
+        <h2 class="page-title">仪表盘</h2>
+        <p class="page-subtitle">平台运行状态概览</p>
+      </div>
+
+      <!-- 4 个统计卡片 -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;">
+        <div class="stat-card" style="border-left:3px solid #3370FF;">
+          <div class="stat-label">今日消息</div>
+          <div class="stat-value" x-text="stats.today_messages ?? '—'"></div>
+          <div style="font-size:12px;color:#BBBFC4;margin-top:4px;" x-text="stats.today || ''"></div>
+        </div>
+        <div class="stat-card" style="border-left:3px solid #00B42A;">
+          <div class="stat-label" x-text="isSuperAdmin() ? '活跃租户' : '已安装场景'"></div>
+          <div class="stat-value" x-text="isSuperAdmin() ? (stats.active_tenants ?? '—') : (stats.active_scenarios ?? '—')"></div>
+        </div>
+        <div class="stat-card" style="border-left:3px solid #7B4FE9;">
+          <div class="stat-label">工具调用</div>
+          <div class="stat-value" x-text="stats.tool_calls ?? '—'"></div>
+        </div>
+        <div class="stat-card" :style="(stats.errors > 0) ? 'border-left:3px solid #F5222D;' : 'border-left:3px solid #DEE0E3;'">
+          <div class="stat-label">错误数</div>
+          <div class="stat-value" :style="stats.errors > 0 ? 'color:#F5222D;' : ''" x-text="stats.errors ?? '—'"></div>
+        </div>
+      </div>
+
+      <!-- 超管专属：各租户明细 -->
+      <div x-show="isSuperAdmin() && stats.tenants_breakdown?.length">
+        <div style="font-size:14px;font-weight:600;color:#1F2329;margin-bottom:12px;">各租户今日明细</div>
+        <div style="background:#fff;border-radius:12px;border:1px solid #E8E8E8;overflow:hidden;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>租户</th>
+                <th style="text-align:right;">消息数</th>
+                <th style="text-align:right;">工具调用</th>
+                <th style="text-align:right;">错误</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="t in stats.tenants_breakdown" :key="t.tenant_key">
+                <tr>
+                  <td>
+                    <div style="font-weight:500;" x-text="t.tenant_name || t.tenant_key"></div>
+                    <div class="code-text" style="color:#8F959E;" x-text="t.tenant_key"></div>
+                  </td>
+                  <td style="text-align:right;" x-text="t.messages"></td>
+                  <td style="text-align:right;" x-text="t.tool_calls"></td>
+                  <td style="text-align:right;" :style="t.errors > 0 ? 'color:#F5222D;font-weight:600;' : ''" x-text="t.errors"></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── App Store ──────────────────────────────────────────────────── -->
+    <div x-show="page === 'appstore'" style="padding:28px;">
+      <div style="margin-bottom:20px;">
+        <h2 class="page-title">App Store</h2>
+        <p class="page-subtitle">为机构安装数字员工，每个场景对应一个独立飞书机器人</p>
+      </div>
+
+      <!-- 超管选择租户 -->
+      <div x-show="isSuperAdmin()" style="margin-bottom:20px;display:flex;align-items:center;gap:10px;">
+        <span style="font-size:13px;color:#646A73;white-space:nowrap;">查看租户：</span>
+        <select x-model="appstoreTenant" @change="loadTenantDetail(appstoreTenant)" class="field" style="max-width:280px;width:auto;padding:7px 12px;">
+          <option value="">请选择租户...</option>
+          <template x-for="t in allTenants" :key="t.tenant_key">
+            <option :value="t.tenant_key" x-text="(t.tenant_name || t.tenant_key) + ' (' + t.tenant_key + ')'"></option>
+          </template>
+        </select>
+      </div>
+
+      <!-- 空状态 -->
+      <div x-show="isSuperAdmin() && !appstoreTenant" class="empty-state">
+        <svg class="empty-icon" viewBox="0 0 48 48" fill="none"><rect x="8" y="8" width="32" height="32" rx="6" stroke="#DEE0E3" stroke-width="2"/><path d="M16 24h16M24 16v16" stroke="#DEE0E3" stroke-width="2" stroke-linecap="round"/></svg>
+        <div style="font-size:14px;">请先选择要管理的租户</div>
+      </div>
+
+      <!-- 场景卡片网格 -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;" x-show="catalog.length && (!isSuperAdmin() || appstoreTenant)">
+        <template x-for="sc in catalog" :key="sc.scenario_id">
+          <div class="scenario-card">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;">
+              <span style="font-size:28px;line-height:1;" x-text="sc.icon"></span>
+              <span x-show="isInstalled(sc.scenario_id)" class="tag tag-green">已安装</span>
+            </div>
+            <div style="font-weight:600;font-size:15px;color:#1F2329;margin-bottom:4px;" x-text="sc.display_name"></div>
+            <p style="font-size:13px;color:#646A73;margin-bottom:14px;line-height:1.6;" x-text="sc.description"></p>
+            <ul style="margin-bottom:16px;display:flex;flex-direction:column;gap:5px;">
+              <template x-for="f in sc.features">
+                <li style="display:flex;align-items:flex-start;gap:6px;font-size:12px;color:#646A73;">
+                  <svg width="14" height="14" viewBox="0 0 20 20" fill="#00B42A" style="flex-shrink:0;margin-top:1px;"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                  <span x-text="f"></span>
+                </li>
+              </template>
+            </ul>
+            <div style="display:flex;gap:8px;">
+              <button x-show="!isInstalled(sc.scenario_id)" @click="openInstallDialog(sc)" :disabled="isSuperAdmin() && !appstoreTenant" class="btn-primary" style="flex:1;text-align:center;padding:7px 12px;font-size:13px;">安装</button>
+              <button x-show="isInstalled(sc.scenario_id)" @click="openConfigPage(sc)" class="btn-secondary" style="flex:1;text-align:center;padding:7px 12px;font-size:13px;">配置</button>
+              <button x-show="isInstalled(sc.scenario_id)" @click="uninstallScenario(sc.scenario_id)" style="padding:7px 10px;background:#FFF1F0;color:#F5222D;border:1px solid #FFA39E;border-radius:8px;cursor:pointer;font-size:13px;" title="卸载">卸载</button>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+
+    <!-- ── 场景配置 ────────────────────────────────────────────────────── -->
+    <div x-show="page === 'scenario-config'" style="padding:28px;">
+      <!-- 面包屑 -->
+      <div class="breadcrumb" style="margin-bottom:6px;">
+        <a @click="page='appstore'">App Store</a>
+        <svg width="12" height="12" viewBox="0 0 20 20" fill="#BBBFC4"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
+        <span x-text="configScenario?.display_name || ''"></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+        <span style="font-size:24px;" x-text="configScenario?.icon || ''"></span>
+        <h2 class="page-title" style="margin:0;" x-text="(configScenario?.display_name || '') + ' — 配置'"></h2>
+      </div>
+
+      <!-- Tab 切换 -->
+      <div class="tab-bar">
+        <button @click="configTab = 'basic'" :class="configTab === 'basic' ? 'active' : ''" class="tab-btn">基本配置</button>
+        <button @click="configTab = 'model'; loadModelConfig(configTenantKey, configScenario?.scenario_id)" :class="configTab === 'model' ? 'active' : ''" class="tab-btn">模型配置</button>
+        <button @click="configTab = 'members'; loadScenarioMembers(configTenantKey, configScenario?.scenario_id)" :class="configTab === 'members' ? 'active' : ''" class="tab-btn">成员管理</button>
+        <button @click="configTab = 'memory'; loadMemory(configTenantKey)" :class="configTab === 'memory' ? 'active' : ''" class="tab-btn">记忆管理</button>
+        <button @click="configTab = 'knowledge'; loadKnowledge(configTenantKey)" :class="configTab === 'knowledge' ? 'active' : ''" class="tab-btn">知识库</button>
+        <button @click="configTab = 'cron'; loadCronJobs(configTenantKey)" :class="configTab === 'cron' ? 'active' : ''" class="tab-btn">定时任务</button>
+      </div>
+
+      <!-- 基本配置 Tab -->
+      <div x-show="configTab === 'basic'" style="max-width:640px;display:flex;flex-direction:column;gap:16px;">
+        <div class="card">
+          <div style="font-weight:600;color:#1F2329;margin-bottom:4px;">基金背景描述</div>
+          <div style="font-size:12px;color:#8F959E;margin-bottom:10px;">注入到数字员工的 system prompt，影响其回答风格和判断标准</div>
+          <textarea x-model="configForm.fund_profile" rows="8" class="field" style="resize:none;font-family:monospace;font-size:13px;" placeholder="本基金：XX创投&#10;投资阶段：Pre-A 到 B 轮&#10;偏好赛道：企业软件、AI、医疗器械&#10;单笔规模：500万-3000万人民币&#10;禁区：消费、房产、游戏"></textarea>
+        </div>
+        <div class="card">
+          <div style="font-weight:600;color:#1F2329;margin-bottom:4px;">初始管理员</div>
+          <div style="font-size:12px;color:#8F959E;margin-bottom:10px;">首次启动时自动授予 tenant_admin 权限的飞书 open_id（留空则不自动授权）</div>
+          <input x-model="configForm.bootstrap_admin_open_id" class="field" placeholder="ou_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+        </div>
+        <div class="card" style="display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <div style="font-weight:600;color:#1F2329;">启用状态</div>
+            <div style="font-size:13px;color:#8F959E;margin-top:2px;">禁用后该飞书机器人不再响应消息</div>
+          </div>
+          <div class="toggle" :class="configForm.enabled ? 'toggle-on' : ''" @click="configForm.enabled = !configForm.enabled">
+            <div class="toggle-track"></div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:4px;">
+          <button @click="page='appstore'" class="btn-secondary">取消</button>
+          <button @click="saveScenarioConfig()" :disabled="configSaving" class="btn-primary">
+            <span x-show="!configSaving">保存配置</span>
+            <span x-show="configSaving">保存中...</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 成员管理 Tab -->
+      <div x-show="configTab === 'members'" style="max-width:760px;display:flex;flex-direction:column;gap:16px;">
+        <div class="card">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;">
+            <div>
+              <div style="font-weight:600;color:#1F2329;margin-bottom:4px;">飞书成员列表</div>
+              <div style="font-size:12px;color:#8F959E;">成员首次发消息后自动注册。权限管理请在<a href="https://open.feishu.cn" target="_blank" style="color:#3370FF;">飞书开放平台</a>操作。</div>
+            </div>
+            <button @click="syncFeishuMembers(configTenantKey, configScenario?.scenario_id)" :disabled="membersData.syncing" style="display:flex;align-items:center;gap:6px;padding:7px 12px;background:#EEF3FF;color:#3370FF;border:none;border-radius:8px;font-size:13px;cursor:pointer;white-space:nowrap;">
+              <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/></svg>
+              <span x-show="!membersData.syncing">同步姓名</span>
+              <span x-show="membersData.syncing">同步中...</span>
+            </button>
+          </div>
+
+          <div x-show="membersData.loading" class="empty-state" style="padding:32px 0;">
+            <span class="spinner" style="width:24px;height:24px;border-width:3px;"></span>
+          </div>
+          <div x-show="!membersData.loading && membersData.list.length === 0" class="empty-state" style="padding:32px 0;">
+            <svg class="empty-icon" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="16" r="8" stroke="#DEE0E3" stroke-width="2"/><path d="M8 40c0-8.837 7.163-16 16-16s16 7.163 16 16" stroke="#DEE0E3" stroke-width="2" stroke-linecap="round"/></svg>
+            <div style="font-size:14px;">暂无成员记录</div>
+            <div style="font-size:12px;margin-top:4px;">成员首次发送消息后自动出现在此处</div>
+          </div>
+
+          <div x-show="!membersData.loading && membersData.list.length > 0">
+            <div style="font-size:12px;color:#8F959E;margin-bottom:10px;" x-text="'共 ' + membersData.list.length + ' 位成员'"></div>
+            <div style="display:flex;flex-direction:column;gap:1px;">
+              <template x-for="m in membersData.list" :key="m.open_id">
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #F2F3F5;">
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <div class="avatar"><span x-text="(m.display_name || m.open_id).slice(0,2).toUpperCase()"></span></div>
+                    <div>
+                      <div style="font-size:14px;font-weight:500;color:#1F2329;" x-text="m.display_name || (m.open_id.slice(0,20) + '...')"></div>
+                      <div class="code-text" style="color:#BBBFC4;" x-text="m.open_id"></div>
+                    </div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    <div style="font-size:12px;color:#8F959E;text-align:right;">
+                      <div x-text="'首次：' + m.first_seen_str"></div>
+                      <div x-text="m.msg_count + ' 条消息'"></div>
+                    </div>
+                    <select class="field" style="font-size:12px;padding:4px 8px;width:auto;" :value="m.team_id || ''" @change="assignMemberTeam(configTenantKey, m.open_id, $event.target.value || null)">
+                      <option value="">未分配团队</option>
+                      <template x-for="t in teamsData.list" :key="t.team_id">
+                        <option :value="t.team_id" x-text="t.name"></option>
+                      </template>
+                    </select>
+                    <span class="tag" :class="m.source === 'feishu_sync' ? 'tag-purple' : 'tag-green'" x-text="m.source === 'feishu_sync' ? '飞书同步' : '自动注册'"></span>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+
+        <!-- 团队管理 -->
+        <div class="card">
+          <div style="margin-bottom:14px;">
+            <div style="font-weight:600;color:#1F2329;margin-bottom:4px;">团队管理</div>
+            <div style="font-size:12px;color:#8F959E;">将成员分组到不同团队，不同团队记忆完全隔离。</div>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:12px;">
+            <input type="text" x-model="teamsData.newName" placeholder="团队名称（如：一级市场组）" class="field" style="flex:1;">
+            <button @click="createTeam(configTenantKey)" :disabled="!teamsData.newName.trim() || teamsData.creating" class="btn-primary">
+              <span x-show="!teamsData.creating">创建</span>
+              <span x-show="teamsData.creating">创建中...</span>
+            </button>
+          </div>
+          <div x-show="teamsData.list.length === 0" style="font-size:13px;color:#8F959E;padding:12px 0;">暂无团队，全员共享同一记忆空间</div>
+          <div style="display:flex;flex-direction:column;gap:1px;">
+            <template x-for="t in teamsData.list" :key="t.team_id">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #F2F3F5;">
+                <div>
+                  <span style="font-size:14px;font-weight:500;color:#1F2329;" x-text="t.name"></span>
+                  <span class="code-text" style="color:#8F959E;margin-left:8px;" x-text="t.team_id"></span>
+                </div>
+                <button @click="deleteTeam(configTenantKey, t.team_id, t.name)" class="btn-danger">删除</button>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <div style="background:#FFFBE8;border:1px solid #FFE58F;border-radius:10px;padding:14px 16px;font-size:12px;color:#854D0E;">
+          <strong>提示：</strong>在飞书开放平台 → 该应用 → 成员管理 中添加/移除成员，移除后成员仍在此处有记录（历史存档），但飞书不会再下发其消息。
+        </div>
+      </div>
+
+      <!-- 记忆管理 Tab -->
+      <div x-show="configTab === 'memory'" style="display:flex;flex-direction:column;gap:16px;">
+        <!-- 说明卡片 -->
+        <div style="background:#EEF3FF;border:1px solid #C9D8FF;border-radius:12px;padding:16px 20px;">
+          <div style="font-weight:600;color:#1456F0;margin-bottom:10px;">记忆分层说明</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div style="background:#fff;border-radius:8px;padding:12px;border:1px solid #C9D8FF;">
+              <div style="font-weight:500;color:#1456F0;font-size:13px;margin-bottom:6px;">组织记忆（全员共享）</div>
+              <div style="font-size:12px;color:#646A73;">由租户内所有成员共享。适合存储：基金投资标准、禁区赛道、已投组合、基金策略。</div>
+            </div>
+            <div style="background:#fff;border-radius:8px;padding:12px;border:1px solid #C9D8FF;">
+              <div style="font-weight:500;color:#1456F0;font-size:13px;margin-bottom:6px;">个人记忆（用户私有）</div>
+              <div style="font-size:12px;color:#646A73;">每位成员独立，其他人不可见。适合存储：个人关注方向、沟通风格、跟进项目。</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 组织记忆 -->
+        <div class="card" style="max-width:760px;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;">
+            <div>
+              <div style="font-weight:600;color:#1F2329;margin-bottom:4px;">组织记忆</div>
+              <div style="font-size:12px;color:#8F959E;">本租户所有成员共享，AI 对话开始时自动加载</div>
+            </div>
+            <button @click="saveOrgMemory(configTenantKey)" :disabled="memoryData.orgSaving" class="btn-primary" style="font-size:13px;padding:6px 14px;">
+              <span x-show="!memoryData.orgSaving">保存</span>
+              <span x-show="memoryData.orgSaving">保存中...</span>
+            </button>
+          </div>
+          <div x-show="memoryData.orgLoading" style="text-align:center;padding:24px;color:#8F959E;font-size:13px;">加载中...</div>
+          <div x-show="!memoryData.orgLoading">
+            <textarea x-model="memoryData.orgContent" class="field" style="height:200px;resize:none;font-family:monospace;font-size:13px;" placeholder="暂无组织记忆。AI 会在对话中自动积累，也可在此直接编辑。&#10;&#10;## 基金投资标准&#10;- 投资阶段：Pre-A 到 B 轮&#10;- 偏好赛道：AI、SaaS&#10;- 单笔规模：500万-3000万"></textarea>
+            <div style="font-size:12px;color:#BBBFC4;margin-top:4px;" x-text="memoryData.orgContent.length + ' 字符'"></div>
+          </div>
+        </div>
+
+        <!-- 个人记忆列表 -->
+        <div class="card" style="max-width:760px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <div>
+              <div style="font-weight:600;color:#1F2329;margin-bottom:4px;">个人记忆</div>
+              <div style="font-size:12px;color:#8F959E;">每位用户的私有记忆，仅管理员可查看</div>
+            </div>
+            <span style="font-size:12px;color:#8F959E;" x-text="memoryData.users.length + ' 位用户有记忆'"></span>
+          </div>
+          <div x-show="memoryData.usersLoading" style="text-align:center;padding:24px;color:#8F959E;">加载中...</div>
+          <div x-show="!memoryData.usersLoading && memoryData.users.length === 0" style="text-align:center;padding:24px;font-size:13px;color:#8F959E;">暂无用户记忆。成员与 AI 对话后，AI 会自动积累个人偏好。</div>
+          <div x-show="!memoryData.usersLoading && memoryData.users.length > 0" style="display:flex;flex-direction:column;gap:6px;">
+            <template x-for="u in memoryData.users" :key="u.user_id">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#FAFAFA;border-radius:8px;border:1px solid #F2F3F5;">
+                <div>
+                  <span class="code-text" style="color:#1F2329;font-size:13px;" x-text="u.user_id"></span>
+                  <span style="font-size:12px;color:#8F959E;margin-left:8px;" x-text="u.size_bytes + ' 字节'"></span>
+                  <span style="font-size:12px;color:#8F959E;margin-left:6px;" x-text="'更新于 ' + new Date(u.updated_at * 1000).toLocaleDateString('zh-CN')"></span>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button @click="viewUserMemory(configTenantKey, u.user_id)" style="padding:4px 10px;background:#EEF3FF;color:#3370FF;border:none;border-radius:6px;font-size:12px;cursor:pointer;">查看</button>
+                  <button @click="clearUserMemory(configTenantKey, u.user_id)" class="btn-danger" style="padding:4px 10px;font-size:12px;">清除</button>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- 用户记忆查看 Modal -->
+        <div x-show="memoryData.viewingUser" class="modal-backdrop" @click.self="memoryData.viewingUser = null">
+          <div class="modal-box" style="max-width:520px;">
+            <div class="modal-header">
+              <h3 style="font-size:16px;font-weight:600;color:#1F2329;" x-text="'个人记忆：' + (memoryData.viewingUser || '')"></h3>
+              <button @click="memoryData.viewingUser = null" style="background:none;border:none;font-size:20px;color:#8F959E;cursor:pointer;">&times;</button>
+            </div>
+            <div class="modal-body">
+              <div x-show="memoryData.userMemoryLoading" style="text-align:center;padding:32px;color:#8F959E;">加载中...</div>
+              <textarea x-show="!memoryData.userMemoryLoading" x-model="memoryData.userMemoryContent" readonly class="field" style="height:240px;resize:none;font-family:monospace;font-size:13px;background:#FAFAFA;"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 知识库 Tab -->
+      <div x-show="configTab === 'knowledge'" style="display:flex;flex-direction:column;gap:16px;max-width:760px;">
+        <!-- 说明 -->
+        <div style="background:#FFFBE8;border:1px solid #FFE58F;border-radius:12px;padding:16px 20px;">
+          <div style="font-weight:600;color:#92400E;margin-bottom:10px;">知识库 vs 记忆的区别</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div style="background:#fff;border-radius:8px;padding:12px;border:1px solid #FFE58F;">
+              <div style="font-weight:500;color:#92400E;font-size:13px;margin-bottom:4px;">知识库（主动预装）</div>
+              <div style="font-size:12px;color:#646A73;">投资框架、行业报告、Deal Memo、内部 SOP。管理员主动上传，AI 按相关性自动检索注入。</div>
+            </div>
+            <div style="background:#fff;border-radius:8px;padding:12px;border:1px solid #FFE58F;">
+              <div style="font-weight:500;color:#92400E;font-size:13px;margin-bottom:4px;">记忆（对话中积累）</div>
+              <div style="font-size:12px;color:#646A73;">基金标准、用户偏好、历史判断。AI 从聊天中自动学习，全量注入每次对话。</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 添加文档 -->
+        <div class="card">
+          <div style="font-weight:600;color:#1F2329;margin-bottom:14px;">添加知识文档</div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <input x-model="knowledgeForm.title" placeholder="文档标题（如：基金投资论文 2024、医疗赛道研究报告）" class="field">
+            <textarea x-model="knowledgeForm.content" rows="8" placeholder="粘贴文档内容（Markdown / 纯文本）。系统会自动分块建立 BM25 检索索引。" class="field" style="resize:none;font-family:monospace;font-size:13px;"></textarea>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:12px;color:#8F959E;" x-text="knowledgeForm.content.length + ' 字符'"></span>
+              <button @click="addKnowledgeDoc(configTenantKey)" :disabled="!knowledgeForm.title || !knowledgeForm.content || knowledgeData.adding" class="btn-primary" style="background:#FF7D00;font-size:13px;">
+                <span x-show="!knowledgeData.adding">添加到知识库</span>
+                <span x-show="knowledgeData.adding">处理中...</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 文档列表 -->
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <div style="font-weight:600;color:#1F2329;">已有文档</div>
+            <span style="font-size:12px;color:#8F959E;" x-text="knowledgeData.docs.length + ' 个文档'"></span>
+          </div>
+          <div x-show="knowledgeData.loading" style="text-align:center;padding:24px;color:#8F959E;">加载中...</div>
+          <div x-show="!knowledgeData.loading && knowledgeData.docs.length === 0" class="empty-state" style="padding:24px 0;">
+            <div style="font-size:13px;">暂无知识文档</div>
+          </div>
+          <div x-show="!knowledgeData.loading && knowledgeData.docs.length > 0" style="display:flex;flex-direction:column;gap:6px;">
+            <template x-for="doc in knowledgeData.docs" :key="doc.id">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#FAFAFA;border-radius:8px;border:1px solid #F2F3F5;">
+                <div style="min-width:0;flex:1;">
+                  <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px;">
+                    <span class="tag" :class="doc.scope === 'org' ? 'tag-blue' : 'tag-purple'" x-text="doc.scope === 'org' ? '组织' : '个人'"></span>
+                    <span style="font-size:14px;font-weight:500;color:#1F2329;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" x-text="doc.title"></span>
+                  </div>
+                  <span style="font-size:12px;color:#8F959E;" x-text="doc.chars + ' 字 · 添加于 ' + new Date(doc.created_at * 1000).toLocaleDateString('zh-CN')"></span>
+                </div>
+                <div style="display:flex;gap:6px;margin-left:12px;">
+                  <button @click="viewKnowledgeDoc(configTenantKey, doc.id)" style="padding:4px 10px;background:#FFF7E8;color:#FF7D00;border:1px solid #FFD591;border-radius:6px;font-size:12px;cursor:pointer;">查看</button>
+                  <button @click="deleteKnowledgeDoc(configTenantKey, doc.id, doc.title)" class="btn-danger" style="padding:4px 10px;font-size:12px;">删除</button>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- 文档查看 Modal -->
+        <div x-show="knowledgeData.viewingDoc" class="modal-backdrop" @click.self="knowledgeData.viewingDoc = null">
+          <div class="modal-box" style="max-width:640px;max-height:80vh;display:flex;flex-direction:column;">
+            <div class="modal-header">
+              <h3 style="font-size:16px;font-weight:600;color:#1F2329;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" x-text="knowledgeData.viewingDoc?.title || ''"></h3>
+              <button @click="knowledgeData.viewingDoc = null" style="background:none;border:none;font-size:20px;color:#8F959E;cursor:pointer;margin-left:12px;">&times;</button>
+            </div>
+            <div style="padding:20px;flex:1;overflow:hidden;">
+              <textarea x-model="knowledgeData.viewingDoc.content" readonly class="field" style="height:100%;min-height:280px;resize:none;font-family:monospace;font-size:13px;background:#FAFAFA;"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 定时任务 Tab -->
+      <div x-show="configTab === 'cron'" style="display:flex;flex-direction:column;gap:16px;max-width:760px;">
+        <!-- 新增任务 -->
+        <div class="card">
+          <div style="font-weight:600;color:#1F2329;margin-bottom:14px;">新增定时任务</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div>
+              <label class="form-label">任务名称</label>
+              <input x-model="cronForm.name" type="text" placeholder="例：每日商机挖掘" class="field">
+            </div>
+            <div>
+              <label class="form-label">场景</label>
+              <input x-model="cronForm.scenario_id" type="text" placeholder="pre_investment" class="field">
+            </div>
+            <div>
+              <label class="form-label">Cron 表达式</label>
+              <input x-model="cronForm.cron" type="text" placeholder="0 22 * * *" class="field code-text">
+            </div>
+            <div>
+              <label class="form-label">推送目标类型</label>
+              <select x-model="cronForm.target_type" class="field">
+                <option value="chat">群（chat_id，格式 oc_xxx）</option>
+                <option value="user">用户（open_id，格式 ou_xxx）</option>
+              </select>
+            </div>
+            <div style="grid-column:span 2;">
+              <label class="form-label">推送目标 ID</label>
+              <input x-model="cronForm.target_id" type="text" placeholder="oc_xxx 或 ou_xxx" class="field code-text">
+            </div>
+            <div style="grid-column:span 2;">
+              <label class="form-label">触发 Prompt</label>
+              <textarea x-model="cronForm.prompt" rows="4" placeholder="执行每日商机挖掘，搜索今日PE/VC最新动态..." class="field" style="resize:none;"></textarea>
+            </div>
+          </div>
+          <div style="margin-top:14px;">
+            <button @click="createCronJob(configTenantKey)" :disabled="cronData.creating" class="btn-primary">
+              <span x-show="!cronData.creating">创建任务</span>
+              <span x-show="cronData.creating">创建中...</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 任务列表 -->
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+            <div style="font-weight:600;color:#1F2329;">任务列表</div>
+            <button @click="loadCronJobs(configTenantKey)" style="background:none;border:none;color:#3370FF;font-size:13px;cursor:pointer;">刷新</button>
+          </div>
+          <div x-show="cronData.loading" style="text-align:center;padding:24px;color:#8F959E;">加载中...</div>
+          <div x-show="!cronData.loading && cronData.jobs.length === 0" class="empty-state" style="padding:24px 0;">
+            <div style="font-size:13px;">暂无定时任务</div>
+          </div>
+          <div x-show="!cronData.loading && cronData.jobs.length > 0" style="display:flex;flex-direction:column;">
+            <template x-for="job in cronData.jobs" :key="job.id">
+              <div style="display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid #F2F3F5;">
+                <div class="toggle" :class="job.enabled ? 'toggle-on' : ''" @click="toggleCronJob(configTenantKey, job)" style="margin-top:2px;">
+                  <div class="toggle-track"></div>
+                </div>
+                <div style="flex:1;min-width:0;">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                    <span style="font-weight:500;font-size:14px;color:#1F2329;" x-text="job.name"></span>
+                    <span class="tag tag-gray code-text" x-text="job.cron"></span>
+                    <span class="tag tag-blue" x-text="job.scenario_id"></span>
+                    <span style="font-size:12px;" :style="job.last_status === 'ok' ? 'color:#00B42A;' : job.last_status === 'error' ? 'color:#F5222D;' : 'color:#8F959E;'" x-text="job.last_status ? (job.last_status === 'ok' ? '✓ 上次成功' : '✗ 上次失败') : '从未运行'"></span>
+                    <span x-show="job.consecutive_errors > 0" class="tag tag-red" x-text="'连续失败 '+job.consecutive_errors+'次'"></span>
+                  </div>
+                  <div style="font-size:12px;color:#8F959E;" x-text="'推送 → ' + (job.target_type==='user'?'用户':'群') + ' ' + job.target_id"></div>
+                </div>
+                <div style="display:flex;gap:6px;flex-shrink:0;">
+                  <button @click="triggerCronJob(configTenantKey, job)" :disabled="job._triggering" style="padding:5px 10px;background:#EEF3FF;color:#3370FF;border:none;border-radius:6px;font-size:12px;cursor:pointer;">
+                    <span x-show="!job._triggering">立即执行</span>
+                    <span x-show="job._triggering">执行中...</span>
+                  </button>
+                  <button @click="deleteCronJob(configTenantKey, job)" class="btn-danger" style="padding:5px 10px;font-size:12px;">删除</button>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+
+      <!-- 模型配置 Tab -->
+      <div x-show="configTab === 'model'" style="max-width:640px;display:flex;flex-direction:column;gap:16px;">
+        <div class="card">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;">
+            <div>
+              <div style="font-weight:600;color:#1F2329;margin-bottom:4px;">模型 Provider 列表</div>
+              <div style="font-size:12px;color:#8F959E;">按优先级依次尝试，第一个成功即返回</div>
+            </div>
+            <button @click="openProviderDialog(null)" class="btn-primary" style="font-size:13px;padding:6px 12px;">+ 添加 Provider</button>
+          </div>
+
+          <div x-show="!modelConfig.providers?.length" style="text-align:center;padding:24px;font-size:13px;color:#8F959E;">暂未配置自定义模型，将使用平台共享密钥</div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <template x-for="(p, idx) in modelConfig.providers" :key="p.id">
+              <div class="provider-item">
+                <span style="font-size:13px;color:#8F959E;font-weight:600;width:20px;flex-shrink:0;" x-text="idx + 1"></span>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-weight:500;font-size:14px;color:#1F2329;" x-text="p.label || p.id"></div>
+                  <div style="font-size:12px;color:#8F959E;display:flex;gap:8px;margin-top:2px;">
+                    <span x-text="p.type"></span><span>·</span>
+                    <span x-text="p.model_id"></span><span>·</span>
+                    <span class="code-text" x-text="p.api_key_masked || '未配置密钥'"></span>
+                  </div>
+                </div>
+                <div style="display:flex;gap:8px;">
+                  <button @click="openProviderDialog(idx)" style="background:none;border:none;color:#3370FF;font-size:13px;cursor:pointer;">编辑</button>
+                  <button @click="removeProvider(idx)" style="background:none;border:none;color:#F5222D;font-size:13px;cursor:pointer;">删除</button>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <div style="font-weight:600;color:#1F2329;margin-bottom:4px;">平台共享密钥兜底</div>
+            <div style="font-size:13px;color:#8F959E;">租户 Provider 全部失败时，降级到平台共享密钥继续服务</div>
+          </div>
+          <div class="toggle" :class="modelConfig.platform_fallback ? 'toggle-on' : ''" @click="modelConfig.platform_fallback = !modelConfig.platform_fallback">
+            <div class="toggle-track"></div>
+          </div>
+        </div>
+
+        <div x-show="modelTestResult" style="padding:12px 16px;border-radius:8px;" :style="modelTestResult?.ok ? 'background:#E8FAEF;border:1px solid #B7F0CA;color:#00B42A;' : 'background:#FFF1F0;border:1px solid #FFA39E;color:#F5222D;'">
+          <span x-text="modelTestResult?.ok ? '✓ 连通性测试通过' : '✗ 测试失败'"></span>
+          <span style="font-size:13px;" x-text="modelTestResult ? ' — ' + modelTestResult.model_id + ' (' + modelTestResult.latency_ms + 'ms)' : ''"></span>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button @click="testModelProvider()" :disabled="modelTesting || !modelConfig.providers?.length" class="btn-secondary">
+            <span x-show="!modelTesting">测试连通性</span>
+            <span x-show="modelTesting">测试中...</span>
+          </button>
+          <button @click="saveModelConfig()" :disabled="modelSaving" class="btn-primary">
+            <span x-show="!modelSaving">保存配置</span>
+            <span x-show="modelSaving">保存中...</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Provider 添加/编辑对话框 -->
+    <div x-show="providerDialog" class="modal-backdrop">
+      <div class="modal-box" style="max-width:480px;max-height:90vh;overflow-y:auto;">
+        <div class="modal-header">
+          <h3 style="font-size:16px;font-weight:600;color:#1F2329;" x-text="editingProviderIdx === null ? '添加 Provider' : '编辑 Provider'"></h3>
+        </div>
+        <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <label class="form-label">类型预设</label>
+            <select @change="applyProviderPreset($event.target.value)" class="field">
+              <option value="">— 选择预设 —</option>
+              <option value="anthropic_official">Anthropic 官方</option>
+              <option value="yesvg">yes.vg 中转</option>
+              <option value="deepseek">DeepSeek Chat</option>
+              <option value="deepseek_reasoner">DeepSeek Reasoner</option>
+              <option value="custom">自定义</option>
+            </select>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div>
+              <label class="form-label">名称标签</label>
+              <input x-model="providerForm.label" class="field" placeholder="公司 Claude">
+            </div>
+            <div>
+              <label class="form-label">类型</label>
+              <select x-model="providerForm.type" class="field">
+                <option value="anthropic">anthropic</option>
+                <option value="openai_compat">openai_compat</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="form-label">API Key</label>
+            <div class="form-desc">留空则保留原有密钥（编辑时）</div>
+            <input x-model="providerForm.api_key" type="password" class="field" placeholder="sk-ant-...">
+          </div>
+          <div>
+            <label class="form-label">Base URL</label>
+            <input x-model="providerForm.base_url" class="field" placeholder="https://api.anthropic.com">
+          </div>
+          <div>
+            <label class="form-label">Model ID</label>
+            <input x-model="providerForm.model_id" class="field" placeholder="claude-opus-4-6">
+          </div>
+          <div>
+            <label class="form-label">优先级（数字越小越优先）</label>
+            <input x-model.number="providerForm.priority" type="number" min="1" class="field" placeholder="1">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button @click="providerDialog = false" class="btn-secondary">取消</button>
+          <button @click="confirmProvider()" class="btn-primary">确认</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 租户管理（超管专属） ────────────────────────────────────────────── -->
+    <div x-show="page === 'tenants'" style="padding:28px;">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;">
+        <div>
+          <h2 class="page-title">租户管理</h2>
+          <p class="page-subtitle">管理所有接入平台的机构租户</p>
+        </div>
+        <button @click="createTenantDialog = true" class="btn-primary">+ 新建租户</button>
+      </div>
+
+      <div style="background:#fff;border-radius:12px;border:1px solid #E8E8E8;overflow:hidden;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>租户名称</th>
+              <th>Tenant Key</th>
+              <th>已安装场景</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <template x-for="t in allTenants" :key="t.tenant_key">
+              <tr>
+                <td style="font-weight:500;" x-text="t.tenant_name || t.tenant_key"></td>
+                <td><span class="code-text" style="color:#8F959E;" x-text="t.tenant_key"></span></td>
+                <td>
+                  <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                    <template x-for="sid in t.scenarios_installed" :key="sid">
+                      <span class="tag tag-blue" x-text="sid"></span>
+                    </template>
+                    <span x-show="!t.scenarios_installed?.length" style="font-size:12px;color:#8F959E;">未安装</span>
+                  </div>
+                </td>
+                <td style="text-align:right;">
+                  <button @click="appstoreTenant = t.tenant_key; loadTenantDetail(t.tenant_key); navTo('appstore')" style="background:none;border:none;color:#3370FF;font-size:13px;cursor:pointer;">管理场景 →</button>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 新建租户对话框 -->
+      <div x-show="createTenantDialog" class="modal-backdrop">
+        <div class="modal-box" style="max-width:420px;">
+          <div class="modal-header">
+            <h3 style="font-size:16px;font-weight:600;color:#1F2329;">新建租户</h3>
+          </div>
+          <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
+            <div>
+              <label class="form-label">租户标识（tenant_key）</label>
+              <input x-model="newTenant.tenant_key" class="field" placeholder="tenant_xxx（小写字母+数字+下划线）">
+            </div>
+            <div>
+              <label class="form-label">机构名称</label>
+              <input x-model="newTenant.tenant_name" class="field" placeholder="XX创投基金">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button @click="createTenantDialog = false" class="btn-secondary">取消</button>
+            <button @click="doCreateTenant()" class="btn-primary">确认创建</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 技能库 ──────────────────────────────────────────────────────── -->
+    <div x-show="page === 'skills'" style="padding:28px;">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px;">
+        <h2 class="page-title">技能库</h2>
+        <span style="font-size:13px;color:#8F959E;padding-top:6px;" x-text="'共 ' + skillsTotalCount + ' 个 Skills，覆盖 6 大场景'"></span>
+      </div>
+      <p class="page-subtitle" style="margin-bottom:20px;">每个数字员工内置的 Skills 决定了它能做什么，Skills 文件变更后热加载无需重启</p>
+
+      <div x-show="skillsLoading" class="empty-state">
+        <span class="spinner" style="width:28px;height:28px;border-width:3px;"></span>
+        <div style="font-size:13px;margin-top:12px;">加载中...</div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;" x-show="!skillsLoading">
+        <template x-for="(sc, sid) in skillsData" :key="sid">
+          <div style="background:#fff;border-radius:12px;border:1px solid #E8E8E8;overflow:hidden;">
+            <button class="w-full" style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:16px 20px;cursor:pointer;background:none;border:none;text-align:left;" @click="sc._open = !sc._open">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <span style="font-size:24px;line-height:1;" x-text="sc.icon"></span>
+                <div>
+                  <div style="font-weight:600;font-size:15px;color:#1F2329;" x-text="sc.display_name"></div>
+                  <div style="font-size:12px;color:#8F959E;margin-top:2px;" x-text="sc.description"></div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+                <span class="tag tag-blue" x-text="sc.skills.length + ' Skills'"></span>
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="#8F959E" :style="sc._open ? 'transform:rotate(180deg);' : ''" style="transition:transform 0.2s;"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+              </div>
+            </button>
+
+            <div x-show="sc._open" x-transition style="border-top:1px solid #F2F3F5;">
+              <div>
+                <template x-for="sk in sc.skills" :key="sk.name">
+                  <div style="display:flex;align-items:flex-start;gap:12px;padding:14px 20px;border-bottom:1px solid #F2F3F5;cursor:pointer;" @click="openSkillModal(sk.name)" onmouseenter="this.style.background='#FAFBFF'" onmouseleave="this.style.background=''"  >
+                    <div class="skill-icon" x-text="sk.name.split('_').map(w=>w[0].toUpperCase()).join('').slice(0,2)"></div>
+                    <div style="flex:1;min-width:0;">
+                      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                        <span style="font-weight:500;font-size:14px;color:#1F2329;" x-text="sk.name"></span>
+                        <span class="tag tag-gray code-text" x-text="sk.line_count + ' 行'"></span>
+                        <span style="font-size:12px;color:#BBBFC4;" x-text="sk.file_size_kb + ' KB'"></span>
+                      </div>
+                      <div style="font-size:12px;color:#646A73;line-height:1.5;" x-text="sk.trigger || '—'"></div>
+                    </div>
+                    <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+                      <span class="tag tag-green">已部署</span>
+                      <span style="font-size:12px;color:#3370FF;cursor:pointer;">查看/编辑</span>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+
+    <!-- ── 审计日志 ────────────────────────────────────────────────────── -->
+    <div x-show="page === 'audit'" style="padding:28px;">
+      <div style="margin-bottom:20px;">
+        <h2 class="page-title">审计日志</h2>
+        <p class="page-subtitle">记录所有关键操作和 AI 调用行为</p>
+      </div>
+
+      <!-- 过滤器 -->
+      <div style="background:#fff;border-radius:12px;border:1px solid #E8E8E8;padding:16px 20px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;">
+        <div x-show="isSuperAdmin()">
+          <label class="form-label">租户</label>
+          <select x-model="auditFilter.tenant_key" class="field" style="width:auto;min-width:160px;">
+            <option value="">全部租户</option>
+            <template x-for="t in allTenants" :key="t.tenant_key">
+              <option :value="t.tenant_key" x-text="t.tenant_name || t.tenant_key"></option>
+            </template>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">事件类型</label>
+          <select x-model="auditFilter.event_type" class="field" style="width:auto;min-width:160px;">
+            <option value="">全部类型</option>
+            <option value="msg_received">收到消息</option>
+            <option value="perm_check">权限验证</option>
+            <option value="model_call">AI 调用</option>
+            <option value="tool_call">工具调用</option>
+            <option value="msg_sent">发送回复</option>
+            <option value="admin_action">管理操作</option>
+            <option value="member_activated">成员首次接入</option>
+            <option value="error">发生错误</option>
+          </select>
+        </div>
+        <button @click="loadAuditLogs()" class="btn-primary">查询</button>
+      </div>
+
+      <!-- 日志表格 -->
+      <div style="background:#fff;border-radius:12px;border:1px solid #E8E8E8;overflow:hidden;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>时间</th>
+              <th x-show="isSuperAdmin()">租户</th>
+              <th>操作者</th>
+              <th>事件</th>
+              <th>状态</th>
+              <th>详情</th>
+            </tr>
+          </thead>
+          <tbody>
+            <template x-for="log in auditLogs.items" :key="log.id || log.event_id">
+              <tr>
+                <td style="white-space:nowrap;color:#8F959E;font-size:12px;" x-text="formatTime(log.created_at || log.ts)"></td>
+                <td x-show="isSuperAdmin()">
+                  <div style="font-size:13px;" x-text="log.tenant_name || log.tenant_key"></div>
+                </td>
+                <td>
+                  <div style="font-weight:500;font-size:13px;" x-text="log.actor_name || log.user_open_id || '—'"></div>
+                </td>
+                <td>
+                  <span class="tag" :class="{
+                    'tag-red': log.event_type === 'error',
+                    'tag-green': log.event_type === 'msg_sent' || log.event_type === 'member_activated',
+                    'tag-blue': log.event_type === 'msg_received',
+                    'tag-orange': log.event_type === 'perm_check' || log.event_type === 'tool_call',
+                    'tag-purple': log.event_type === 'model_call',
+                    'tag-gray': !['error','msg_sent','member_activated','msg_received','perm_check','tool_call','model_call'].includes(log.event_type),
+                  }" x-text="log.event_label || log.event_type"></span>
+                </td>
+                <td>
+                  <span class="tag" :class="log.status === 'ok' ? 'tag-green' : log.status === 'error' ? 'tag-red' : log.status === 'denied' ? 'tag-orange' : 'tag-gray'" x-text="log.status === 'ok' ? '成功' : (log.status === 'error' ? '失败' : (log.status === 'denied' ? '拒绝' : (log.status || '—')))"></span>
+                </td>
+                <td style="max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#646A73;" x-text="log.detail_text || '—'"></td>
+              </tr>
+            </template>
+            <tr x-show="!auditLogs.items?.length">
+              <td colspan="6" style="text-align:center;padding:40px;color:#8F959E;font-size:13px;">暂无日志</td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="padding:14px 16px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #F2F3F5;">
+          <span style="font-size:13px;color:#8F959E;" x-text="'共 ' + (auditLogs.total || 0) + ' 条'"></span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button @click="auditPage > 0 && (auditPage--, loadAuditLogs())" :disabled="auditPage === 0" class="btn-secondary" style="padding:5px 12px;font-size:13px;">上一页</button>
+            <span style="font-size:13px;color:#1F2329;" x-text="'第 ' + (auditPage + 1) + ' 页'"></span>
+            <button @click="auditPage++; loadAuditLogs()" :disabled="(auditPage + 1) * 50 >= (auditLogs.total || 0)" class="btn-secondary" style="padding:5px 12px;font-size:13px;">下一页</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ═══ 安装对话框 ════════════════════════════════════════════════════════════ -->
+<div x-show="installDialog.open" class="modal-backdrop">
+  <div class="modal-box" style="max-width:480px;max-height:90vh;overflow-y:auto;">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:24px;" x-text="installDialog.scenario?.icon"></span>
+        <div>
+          <h3 style="font-size:16px;font-weight:600;color:#1F2329;" x-text="'安装 ' + (installDialog.scenario?.display_name || '')"></h3>
+          <div style="font-size:12px;color:#8F959E;">配置飞书机器人后即可开始使用</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
+      <div>
+        <label class="form-label">飞书 App ID <span style="color:#F5222D;">*</span></label>
+        <input x-model="installForm.app_id" class="field" placeholder="cli_xxxxxxxxxxxxxxxx">
+      </div>
+      <div>
+        <label class="form-label">App Secret <span style="color:#F5222D;">*</span></label>
+        <input x-model="installForm.app_secret" type="password" class="field">
+      </div>
+      <div>
+        <label class="form-label">基金背景描述</label>
+        <div class="form-desc">影响数字员工的判断标准和输出风格</div>
+        <textarea x-model="installForm.fund_profile" rows="5" class="field" style="resize:none;font-family:monospace;font-size:13px;" placeholder="本基金：XX创投&#10;投资阶段：Pre-A 到 B 轮&#10;偏好赛道：企业软件、AI...&#10;单笔规模：500万-3000万人民币"></textarea>
+      </div>
+      <div>
+        <label class="form-label">初始管理员 open_id（可选）</label>
+        <input x-model="installForm.bootstrap_admin_open_id" class="field" placeholder="ou_xxxxxxxx（留空则不自动授权）">
+      </div>
+    </div>
+    <div x-show="installError" style="margin:0 24px 12px;background:#FFF1F0;border:1px solid #FFA39E;color:#F5222D;padding:10px 14px;border-radius:8px;font-size:13px;" x-text="installError"></div>
+    <div class="modal-footer">
+      <button @click="installDialog.open = false" class="btn-secondary">取消</button>
+      <button @click="doInstallScenario()" :disabled="installLoading || !installForm.app_id || !installForm.app_secret" class="btn-primary">
+        <span x-show="!installLoading">确认安装</span>
+        <span x-show="installLoading">安装中...</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Skill 预览/编辑 Modal -->
+<div x-show="skillModal.show" x-cloak class="modal-backdrop" @click.self="skillModal.show=false">
+  <div class="modal-box" style="max-width:800px;max-height:90vh;display:flex;flex-direction:column;">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="skill-icon" x-text="skillModal.name ? skillModal.name.split('_').map(w=>w[0].toUpperCase()).join('').slice(0,2) : ''"></div>
+        <div>
+          <span style="font-size:16px;font-weight:600;color:#1F2329;" x-text="skillModal.name"></span>
+          <span x-show="skillModal.dirty" class="tag tag-orange" style="margin-left:8px;font-size:11px;">未保存</span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div style="display:flex;background:#F2F3F5;border-radius:8px;padding:2px;">
+          <button @click="skillModal.editing=false" :style="!skillModal.editing ? 'background:#fff;box-shadow:0 1px 4px rgba(0,0,0,0.1);color:#1F2329;' : 'background:transparent;color:#8F959E;'" style="padding:5px 12px;border:none;border-radius:6px;font-size:13px;cursor:pointer;font-weight:500;transition:all 0.15s;">预览</button>
+          <button @click="skillModal.editing=true" :style="skillModal.editing ? 'background:#fff;box-shadow:0 1px 4px rgba(0,0,0,0.1);color:#1F2329;' : 'background:transparent;color:#8F959E;'" style="padding:5px 12px;border:none;border-radius:6px;font-size:13px;cursor:pointer;font-weight:500;transition:all 0.15s;">编辑</button>
+        </div>
+        <button @click="skillModal.show=false" style="background:none;border:none;font-size:20px;color:#8F959E;cursor:pointer;margin-left:4px;">&times;</button>
+      </div>
+    </div>
+
+    <div style="flex:1;overflow-y:auto;padding:24px;min-height:300px;">
+      <div x-show="skillModal.loading" style="display:flex;align-items:center;justify-content:center;height:200px;color:#8F959E;flex-direction:column;gap:12px;">
+        <span class="spinner" style="width:24px;height:24px;border-width:3px;"></span>
+        <span style="font-size:13px;">加载中...</span>
+      </div>
+      <div x-show="!skillModal.loading && !skillModal.editing" class="prose prose-sm max-w-none text-gray-800" style="font-size:14px;line-height:1.7;color:#1F2329;" x-html="skillModal.rendered"></div>
+      <textarea x-show="!skillModal.loading && skillModal.editing" x-model="skillModal.content" @input="skillModal.dirty=true; skillModal.rendered=renderMd(skillModal.content)" class="field" style="width:100%;min-height:420px;height:100%;font-family:'SF Mono','Fira Code',monospace;font-size:13px;resize:none;" spellcheck="false"></textarea>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-top:1px solid #E8E8E8;background:#FAFAFA;border-radius:0 0 16px 16px;">
+      <span style="font-size:12px;color:#8F959E;" x-text="skillModal.content ? (skillModal.content.split('\n').length + ' 行 / ' + skillModal.content.length + ' 字符') : ''"></span>
+      <div style="display:flex;gap:8px;">
+        <button @click="skillModal.show=false" class="btn-secondary" style="font-size:13px;padding:6px 14px;">关闭</button>
+        <button @click="saveSkill()" x-show="skillModal.editing" :disabled="skillModal.saving || !skillModal.dirty" class="btn-primary" style="font-size:13px;padding:6px 14px;" :style="(skillModal.saving || !skillModal.dirty) ? 'opacity:0.5;cursor:not-allowed;' : ''">
+          <span x-show="skillModal.saving">保存中...</span>
+          <span x-show="!skillModal.saving">保存</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function portalApp() {
+  return {
+    // 状态
+    page: 'login',
+    user: null,
+    loginToken: '',
+    loginLoading: false,
+    loginError: '',
+    globalError: '',
+    globalMsg: '',
+
+    // 数据
+    stats: {},
+    catalog: [],
+    allTenants: [],
+    tenantDetail: null,
+    appstoreTenant: '',
+    auditLogs: { total: 0, items: [] },
+    auditFilter: { tenant_key: '', event_type: '' },
+    auditPage: 0,
+
+    // 安装对话框
+    installDialog: { open: false, scenario: null },
+    installForm: { app_id: '', app_secret: '', fund_profile: '', bootstrap_admin_open_id: '' },
+    installLoading: false,
+    installError: '',
+
+    // 场景配置
+    configScenario: null,
+    configTenantKey: '',
+    configForm: { fund_profile: '', enabled: true, bootstrap_admin_open_id: '' },
+    configSaving: false,
+    configTab: 'basic',
+    membersData: { list: [], loading: false, syncing: false },
+    teamsData: { list: [], loading: false, creating: false, newName: '' },
+    knowledgeData: {
+      docs: [], loading: false, adding: false,
+      viewingDoc: null,
+    },
+    knowledgeForm: { title: '', content: '', scope: 'org' },
+    cronData: { jobs: [], loading: false, creating: false },
+    cronForm: { name: '', scenario_id: '', cron: '0 22 * * *', prompt: '', target_type: 'chat', target_id: '' },
+    memoryData: {
+      orgContent: '', orgLoading: false, orgSaving: false,
+      users: [], usersLoading: false,
+      viewingUser: null, userMemoryContent: '', userMemoryLoading: false,
+    },
+
+    // BYOK 模型配置
+    modelConfig: { platform_fallback: true, providers: [] },
+    modelSaving: false,
+    modelTesting: false,
+    modelTestResult: null,
+    providerDialog: false,
+    editingProviderIdx: null,
+    providerForm: { id: '', label: '', type: 'anthropic', api_key: '', base_url: 'https://api.anthropic.com', model_id: 'claude-opus-4-6', priority: 1 },
+
+    // 技能库
+    skillsData: {},
+    skillsLoading: false,
+    skillsTotalCount: 0,
+
+    // Skill 预览/编辑 Modal
+    skillModal: {
+      show: false,
+      name: '',
+      content: '',
+      rendered: '',
+      editing: false,
+      loading: false,
+      saving: false,
+      dirty: false,
+    },
+
+    // 租户创建
+    createTenantDialog: false,
+    newTenant: { tenant_key: '', tenant_name: '' },
+
+    async init() {
+      const token = localStorage.getItem('portal_token');
+      if (token) {
+        this.loginToken = token;
+        await this.loadMe(token);
+      }
+    },
+
+    async api(method, path, body) {
+      const token = localStorage.getItem('portal_token') || '';
+      const opts = {
+        method,
+        headers: {
+          'Authorization': 'Bearer ' + token,
+          'Content-Type': 'application/json',
+        }
+      };
+      if (body) opts.body = JSON.stringify(body);
+      try {
+        const resp = await fetch('/admin/api' + path, opts);
+        if (resp.status === 401) {
+          this.logout();
+          return null;
+        }
+        const data = await resp.json();
+        if (!resp.ok) {
+          this.globalError = data.detail || '操作失败';
+          return null;
+        }
+        return data;
+      } catch (e) {
+        this.globalError = '网络错误：' + e.message;
+        return null;
+      }
+    },
+
+    async doLogin() {
+      this.loginLoading = true;
+      this.loginError = '';
+      try {
+        const resp = await fetch('/admin/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token: this.loginToken })
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          this.loginError = data.detail || '登录失败，请检查 Token';
+          return;
+        }
+        localStorage.setItem('portal_token', this.loginToken);
+        this.user = data;
+        this.page = 'dashboard';
+        await this.loadDashboard();
+      } catch (e) {
+        this.loginError = '网络错误';
+      } finally {
+        this.loginLoading = false;
+      }
+    },
+
+    async loadMe(token) {
+      try {
+        const resp = await fetch('/admin/api/me', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        if (!resp.ok) { localStorage.removeItem('portal_token'); return; }
+        this.user = await resp.json();
+        this.page = 'dashboard';
+        await this.loadDashboard();
+      } catch (e) {}
+    },
+
+    logout() {
+      localStorage.removeItem('portal_token');
+      this.user = null;
+      this.page = 'login';
+      this.loginToken = '';
+    },
+
+    isSuperAdmin() {
+      return this.user?.role === 'super_admin';
+    },
+
+    async navTo(p) {
+      this.page = p;
+      if (p === 'dashboard') await this.loadDashboard();
+      if (p === 'appstore') await this.loadAppStore();
+      if (p === 'tenants') await this.loadTenants();
+      if (p === 'audit') await this.loadAuditLogs();
+      if (p === 'skills') await this.loadSkillsLibrary();
+    },
+
+    async loadDashboard() {
+      const data = await this.api('GET', '/dashboard');
+      if (data) this.stats = data;
+    },
+
+    async loadAppStore() {
+      if (!this.catalog.length) {
+        const data = await this.api('GET', '/catalog');
+        if (data) this.catalog = data.scenarios;
+      }
+      if (this.isSuperAdmin() && !this.allTenants.length) {
+        await this.loadTenants();
+      }
+      if (!this.isSuperAdmin()) {
+        await this.loadTenantDetail(this.user.tenant_key);
+        this.appstoreTenant = this.user.tenant_key;
+      }
+    },
+
+    async loadTenants() {
+      const data = await this.api('GET', '/tenants');
+      if (data) this.allTenants = data.tenants;
+    },
+
+    async loadTenantDetail(tenantKey) {
+      if (!tenantKey) { this.tenantDetail = null; return; }
+      const data = await this.api('GET', '/tenants/' + tenantKey);
+      if (data) this.tenantDetail = data;
+    },
+
+    isInstalled(scenarioId) {
+      const tk = this.isSuperAdmin() ? this.appstoreTenant : this.user?.tenant_key;
+      if (!tk || !this.tenantDetail) return false;
+      return this.tenantDetail.scenarios?.[scenarioId]?.installed === true;
+    },
+
+    openInstallDialog(sc) {
+      this.installDialog = { open: true, scenario: sc };
+      this.installForm = { app_id: '', app_secret: '', fund_profile: '', bootstrap_admin_open_id: '' };
+      this.installError = '';
+    },
+
+    async doInstallScenario() {
+      this.installLoading = true;
+      this.installError = '';
+      const tk = this.isSuperAdmin() ? this.appstoreTenant : this.user.tenant_key;
+      const data = await this.api('POST', '/tenants/' + tk + '/scenarios', {
+        scenario_id: this.installDialog.scenario.scenario_id,
+        ...this.installForm
+      });
+      this.installLoading = false;
+      if (data) {
+        this.installDialog.open = false;
+        await this.loadTenantDetail(tk);
+      } else {
+        this.installError = this.globalError || '安装失败';
+        this.globalError = '';
+      }
+    },
+
+    async uninstallScenario(scenarioId) {
+      const tk = this.isSuperAdmin() ? this.appstoreTenant : this.user.tenant_key;
+      if (!confirm('确认卸载 ' + scenarioId + '？')) return;
+      const data = await this.api('DELETE', '/tenants/' + tk + '/scenarios/' + scenarioId);
+      if (data) await this.loadTenantDetail(tk);
+    },
+
+    openConfigPage(sc) {
+      const tk = this.isSuperAdmin() ? this.appstoreTenant : this.user.tenant_key;
+      this.configTenantKey = tk;
+      this.configScenario = sc;
+      const installed = this.tenantDetail?.scenarios?.[sc.scenario_id];
+      this.configForm = {
+        fund_profile: installed?.fund_profile || '',
+        enabled: installed?.enabled !== false,
+        bootstrap_admin_open_id: installed?.bootstrap_admin_open_id || '',
+      };
+      this.configTab = 'basic';
+      this.modelConfig = { platform_fallback: true, providers: [] };
+      this.modelTestResult = null;
+      this.page = 'scenario-config';
+    },
+
+    async saveScenarioConfig() {
+      this.configSaving = true;
+      const data = await this.api(
+        'PUT',
+        '/tenants/' + this.configTenantKey + '/scenarios/' + this.configScenario.scenario_id,
+        this.configForm
+      );
+      this.configSaving = false;
+      if (data) {
+        await this.loadTenantDetail(this.configTenantKey);
+        this.page = 'appstore';
+      }
+    },
+
+    async doCreateTenant() {
+      if (!this.newTenant.tenant_key || !this.newTenant.tenant_name) return;
+      const data = await this.api('POST', '/tenants', this.newTenant);
+      if (data) {
+        this.createTenantDialog = false;
+        this.newTenant = { tenant_key: '', tenant_name: '' };
+        await this.loadTenants();
+      }
+    },
+
+    async loadAuditLogs() {
+      const tk = this.isSuperAdmin()
+        ? (this.auditFilter.tenant_key || this.allTenants[0]?.tenant_key || '')
+        : this.user?.tenant_key;
+      if (!tk) return;
+      const params = new URLSearchParams();
+      if (this.auditFilter.event_type) params.set('event_type', this.auditFilter.event_type);
+      params.set('limit', '50');
+      params.set('offset', String(this.auditPage * 50));
+      const data = await this.api('GET', '/tenants/' + tk + '/audit?' + params);
+      if (data) this.auditLogs = data;
+    },
+
+    formatTime(ts) {
+      if (!ts) return '—';
+      try {
+        const d = typeof ts === 'number' ? new Date(ts * 1000) : new Date(ts);
+        return d.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      } catch { return String(ts).slice(0, 19); }
+    },
+
+    renderMd(md) {
+      if (!md) return '';
+      let h = md
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+        .replace(/```([\s\S]*?)```/g, '<pre style="background:#F5F6FA;border:1px solid #E8E8E8;border-radius:8px;padding:12px 16px;font-size:12px;overflow-x:auto;margin:12px 0;"><code>$1</code></pre>')
+        .replace(/`([^`]+)`/g, '<code style="background:#F5F6FA;color:#3370FF;padding:2px 6px;border-radius:4px;font-size:12px;">$1</code>')
+        .replace(/^#### (.+)$/gm, '<h4 style="font-weight:600;color:#1F2329;margin:16px 0 6px;font-size:14px;">$1</h4>')
+        .replace(/^### (.+)$/gm, '<h3 style="font-weight:700;color:#1F2329;margin:20px 0 8px;font-size:15px;">$1</h3>')
+        .replace(/^## (.+)$/gm, '<h2 style="font-weight:700;color:#1F2329;font-size:16px;margin:24px 0 10px;padding-bottom:8px;border-bottom:1px solid #E8E8E8;">$1</h2>')
+        .replace(/^# (.+)$/gm, '<h1 style="font-weight:700;color:#1F2329;font-size:18px;margin:24px 0 12px;">$1</h1>')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>')
+        .replace(/^---$/gm, '<hr style="border:none;border-top:1px solid #E8E8E8;margin:16px 0;"/>')
+        .replace(/^- (.+)$/gm, '<li style="margin-left:16px;list-style:disc;margin-bottom:4px;font-size:14px;">$1</li>')
+        .replace(/^\d+\. (.+)$/gm, '<li style="margin-left:16px;list-style:decimal;margin-bottom:4px;font-size:14px;">$1</li>')
+        .replace(/\n\n/g, '</p><p style="margin:8px 0;font-size:14px;line-height:1.7;">');
+      return '<p style="margin:8px 0;font-size:14px;line-height:1.7;">' + h + '</p>';
+    },
+
+    async openSkillModal(skillName) {
+      this.skillModal = {
+        show: true,
+        name: skillName,
+        content: '',
+        rendered: '',
+        editing: false,
+        loading: true,
+        saving: false,
+        dirty: false,
+      };
+      const data = await this.api('GET', '/skills/' + skillName + '/content');
+      this.skillModal.loading = false;
+      if (data) {
+        this.skillModal.content = data.content;
+        this.skillModal.rendered = this.renderMd(data.content);
+      }
+    },
+
+    async saveSkill() {
+      if (!this.skillModal.dirty || this.skillModal.saving) return;
+      this.skillModal.saving = true;
+      const data = await this.api('PUT', '/skills/' + this.skillModal.name + '/content', {
+        content: this.skillModal.content
+      });
+      this.skillModal.saving = false;
+      if (data && data.status === 'ok') {
+        this.skillModal.dirty = false;
+        this.skillModal.rendered = this.renderMd(this.skillModal.content);
+        this.skillsData = {};
+        await this.loadSkillsLibrary();
+        this.globalError = '';
+        this.globalMsg = 'Skill 已保存（热更新生效）';
+        setTimeout(() => { this.globalMsg = ''; }, 3000);
+      }
+    },
+
+    async loadKnowledge(tenantKey) {
+      if (!tenantKey) return;
+      this.knowledgeData.loading = true;
+      const data = await this.api('GET', `/tenants/${tenantKey}/knowledge/docs`);
+      this.knowledgeData.loading = false;
+      if (data) this.knowledgeData.docs = data.docs || [];
+    },
+
+    async addKnowledgeDoc(tenantKey) {
+      if (!tenantKey || this.knowledgeData.adding) return;
+      this.knowledgeData.adding = true;
+      const res = await this.api('POST', `/tenants/${tenantKey}/knowledge/docs`, {
+        title: this.knowledgeForm.title,
+        content: this.knowledgeForm.content,
+        scope: this.knowledgeForm.scope,
+      });
+      this.knowledgeData.adding = false;
+      if (res) {
+        this.globalMsg = `已添加「${this.knowledgeForm.title}」，分为 ${res.chunks} 个检索块`;
+        setTimeout(() => { this.globalMsg = ''; }, 4000);
+        this.knowledgeForm.title = '';
+        this.knowledgeForm.content = '';
+        await this.loadKnowledge(tenantKey);
+      }
+    },
+
+    async viewKnowledgeDoc(tenantKey, docId) {
+      const data = await this.api('GET', `/tenants/${tenantKey}/knowledge/docs/${docId}`);
+      if (data) this.knowledgeData.viewingDoc = data;
+    },
+
+    async deleteKnowledgeDoc(tenantKey, docId, title) {
+      if (!confirm(`确认删除「${title}」？删除后无法恢复。`)) return;
+      await this.api('DELETE', `/tenants/${tenantKey}/knowledge/docs/${docId}`);
+      this.globalMsg = `已删除「${title}」`;
+      setTimeout(() => { this.globalMsg = ''; }, 2000);
+      await this.loadKnowledge(tenantKey);
+    },
+
+    async loadMemory(tenantKey) {
+      if (!tenantKey) return;
+      this.memoryData.orgLoading = true;
+      this.memoryData.usersLoading = true;
+      const [orgData, usersData] = await Promise.all([
+        this.api('GET', `/tenants/${tenantKey}/memory/org`),
+        this.api('GET', `/tenants/${tenantKey}/memory/users`),
+      ]);
+      this.memoryData.orgLoading = false;
+      this.memoryData.usersLoading = false;
+      if (orgData) this.memoryData.orgContent = orgData.content || '';
+      if (usersData) this.memoryData.users = usersData.users || [];
+    },
+
+    async saveOrgMemory(tenantKey) {
+      if (!tenantKey || this.memoryData.orgSaving) return;
+      this.memoryData.orgSaving = true;
+      const ok = await this.api('PUT', `/tenants/${tenantKey}/memory/org`, { content: this.memoryData.orgContent });
+      this.memoryData.orgSaving = false;
+      if (ok) { this.globalMsg = '组织记忆已保存'; setTimeout(() => { this.globalMsg = ''; }, 3000); }
+    },
+
+    async viewUserMemory(tenantKey, userId) {
+      this.memoryData.viewingUser = userId;
+      this.memoryData.userMemoryLoading = true;
+      this.memoryData.userMemoryContent = '';
+      const data = await this.api('GET', `/tenants/${tenantKey}/memory/users/${userId}`);
+      this.memoryData.userMemoryLoading = false;
+      if (data) this.memoryData.userMemoryContent = data.content || '（暂无内容）';
+    },
+
+    async clearUserMemory(tenantKey, userId) {
+      if (!confirm(`确认清除 ${userId} 的个人记忆？`)) return;
+      await this.api('DELETE', `/tenants/${tenantKey}/memory/users/${userId}`);
+      this.globalMsg = '已清除';
+      setTimeout(() => { this.globalMsg = ''; }, 2000);
+      await this.loadMemory(tenantKey);
+    },
+
+    async loadScenarioMembers(tenantKey, scenarioId) {
+      if (!tenantKey || !scenarioId) return;
+      this.membersData.loading = true;
+      this.membersData.list = [];
+      const [data, teamsData] = await Promise.all([
+        this.api('GET', `/tenants/${tenantKey}/scenarios/${scenarioId}/members`),
+        this.api('GET', `/tenants/${tenantKey}/teams`),
+      ]);
+      this.membersData.loading = false;
+      if (data) this.membersData.list = data.members || [];
+      if (teamsData) this.teamsData.list = teamsData.teams || [];
+    },
+
+    async syncFeishuMembers(tenantKey, scenarioId) {
+      if (!tenantKey || !scenarioId || this.membersData.syncing) return;
+      this.membersData.syncing = true;
+      const data = await this.api('POST', `/tenants/${tenantKey}/scenarios/${scenarioId}/members/sync`, {});
+      this.membersData.syncing = false;
+      if (data) {
+        this.globalMsg = `已同步：${data.members} 位成员`;
+        setTimeout(() => { this.globalMsg = ''; }, 4000);
+        await this.loadScenarioMembers(tenantKey, scenarioId);
+      }
+    },
+
+    async createTeam(tenantKey) {
+      if (!tenantKey || !this.teamsData.newName.trim()) return;
+      this.teamsData.creating = true;
+      const data = await this.api('POST', `/tenants/${tenantKey}/teams`, { name: this.teamsData.newName.trim() });
+      this.teamsData.creating = false;
+      if (data && data.ok) {
+        this.teamsData.newName = '';
+        const td = await this.api('GET', `/tenants/${tenantKey}/teams`);
+        if (td) this.teamsData.list = td.teams || [];
+        this.globalMsg = '团队已创建';
+        setTimeout(() => { this.globalMsg = ''; }, 3000);
+      }
+    },
+
+    async deleteTeam(tenantKey, teamId, teamName) {
+      if (!confirm(`确认删除团队「${teamName}」？成员的团队归属将被清除。`)) return;
+      const data = await this.api('DELETE', `/tenants/${tenantKey}/teams/${teamId}`);
+      if (data && data.ok) {
+        const td = await this.api('GET', `/tenants/${tenantKey}/teams`);
+        if (td) this.teamsData.list = td.teams || [];
+        if (this.configScenario) await this.loadScenarioMembers(tenantKey, this.configScenario.scenario_id);
+        this.globalMsg = '团队已删除';
+        setTimeout(() => { this.globalMsg = ''; }, 3000);
+      }
+    },
+
+    async assignMemberTeam(tenantKey, openId, teamId) {
+      const body = { team_id: teamId || null };
+      const data = await this.api('PUT', `/tenants/${tenantKey}/members/${openId}/team`, body);
+      if (data && data.ok) {
+        const m = this.membersData.list.find(x => x.open_id === openId);
+        if (m) m.team_id = teamId || null;
+      }
+    },
+
+    async loadSkillsLibrary() {
+      if (Object.keys(this.skillsData).length) return;
+      this.skillsLoading = true;
+      const data = await this.api('GET', '/skills');
+      this.skillsLoading = false;
+      if (!data) return;
+      const scenarios = data.scenarios;
+      const keys = Object.keys(scenarios);
+      keys.forEach((k, i) => { scenarios[k]._open = i === 0; });
+      this.skillsData = scenarios;
+      this.skillsTotalCount = keys.reduce((s, k) => s + scenarios[k].skills.length, 0);
+    },
+
+    formatDetail(data) {
+      if (!data) return '—';
+      if (typeof data === 'string') {
+        try { data = JSON.parse(data); } catch { return data; }
+      }
+      return JSON.stringify(data).slice(0, 80);
+    },
+
+    async loadModelConfig(tenantKey, scenarioId) {
+      if (!tenantKey || !scenarioId) return;
+      const data = await this.api('GET', '/tenants/' + tenantKey + '/scenarios/' + scenarioId + '/models');
+      if (data) this.modelConfig = data;
+    },
+
+    async saveModelConfig() {
+      this.modelSaving = true;
+      const sid = this.configScenario?.scenario_id;
+      const payload = {
+        platform_fallback: this.modelConfig.platform_fallback,
+        providers: this.modelConfig.providers.map(p => ({
+          id: p.id,
+          label: p.label,
+          type: p.type,
+          api_key: p._pendingKey || null,
+          base_url: p.base_url,
+          model_id: p.model_id,
+          priority: p.priority,
+        })),
+      };
+      const data = await this.api('PUT', '/tenants/' + this.configTenantKey + '/scenarios/' + sid + '/models', payload);
+      this.modelSaving = false;
+      if (data) {
+        await this.loadModelConfig(this.configTenantKey, sid);
+        this.globalError = '';
+      }
+    },
+
+    async testModelProvider() {
+      this.modelTesting = true;
+      this.modelTestResult = null;
+      await this.saveModelConfig();
+      const sid = this.configScenario?.scenario_id;
+      const data = await this.api('POST', '/tenants/' + this.configTenantKey + '/scenarios/' + sid + '/models/test');
+      this.modelTesting = false;
+      if (data) this.modelTestResult = data;
+    },
+
+    openProviderDialog(idx) {
+      this.editingProviderIdx = idx;
+      if (idx === null) {
+        const nextPriority = (this.modelConfig.providers?.length || 0) + 1;
+        this.providerForm = { id: 'p' + Date.now(), label: '', type: 'anthropic', api_key: '', base_url: 'https://api.anthropic.com', model_id: 'claude-opus-4-6', priority: nextPriority };
+      } else {
+        const p = this.modelConfig.providers[idx];
+        this.providerForm = { ...p, api_key: '' };
+      }
+      this.providerDialog = true;
+    },
+
+    confirmProvider() {
+      if (!this.providerForm.base_url || !this.providerForm.model_id) return;
+      if (!this.providerForm.id) this.providerForm.id = 'p' + Date.now();
+      const entry = {
+        id: this.providerForm.id,
+        label: this.providerForm.label || this.providerForm.model_id,
+        type: this.providerForm.type,
+        base_url: this.providerForm.base_url,
+        model_id: this.providerForm.model_id,
+        priority: Number(this.providerForm.priority) || 1,
+        api_key_masked: this.editingProviderIdx !== null
+          ? (this.modelConfig.providers[this.editingProviderIdx].api_key_masked || '')
+          : (this.providerForm.api_key ? '••••••••' + this.providerForm.api_key.slice(-4) : ''),
+        _pendingKey: this.providerForm.api_key || null,
+      };
+      if (this.editingProviderIdx === null) {
+        this.modelConfig.providers.push(entry);
+      } else {
+        this.modelConfig.providers[this.editingProviderIdx] = entry;
+      }
+      this.modelConfig.providers.sort((a, b) => a.priority - b.priority);
+      this.providerDialog = false;
+    },
+
+    removeProvider(idx) {
+      this.modelConfig.providers.splice(idx, 1);
+    },
+
+    applyProviderPreset(preset) {
+      const presets = {
+        anthropic_official: { type: 'anthropic', base_url: 'https://api.anthropic.com', model_id: 'claude-opus-4-6' },
+        yesvg:              { type: 'anthropic', base_url: 'https://co.yes.vg',          model_id: 'claude-opus-4-6' },
+        deepseek:           { type: 'openai_compat', base_url: 'https://api.deepseek.com/v1', model_id: 'deepseek-chat' },
+        deepseek_reasoner:  { type: 'openai_compat', base_url: 'https://api.deepseek.com/v1', model_id: 'deepseek-reasoner' },
+        custom:             { type: 'openai_compat', base_url: '', model_id: '' },
+      };
+      if (presets[preset]) Object.assign(this.providerForm, presets[preset]);
+    },
+
+    async loadCronJobs(tenantKey) {
+      if (!tenantKey) return;
+      this.cronData.loading = true;
+      const data = await this.api('GET', `/tenants/${tenantKey}/cron`);
+      this.cronData.loading = false;
+      if (data) this.cronData.jobs = data.jobs || [];
+    },
+
+    async createCronJob(tenantKey) {
+      const f = this.cronForm;
+      if (!f.name || !f.cron || !f.prompt || !f.target_id) {
+        this.globalError = '请填写：名称、Cron 表达式、Prompt、推送目标 ID';
+        return;
+      }
+      this.cronData.creating = true;
+      const res = await this.api('POST', `/tenants/${tenantKey}/cron`, {
+        scenario_id: f.scenario_id || this.configScenario?.scenario_id || '',
+        name: f.name, cron: f.cron, prompt: f.prompt,
+        target_type: f.target_type, target_id: f.target_id, enabled: true,
+      });
+      this.cronData.creating = false;
+      if (res) {
+        this.globalMsg = `已创建定时任务「${f.name}」`;
+        this.cronForm.name = ''; this.cronForm.prompt = ''; this.cronForm.target_id = '';
+        await this.loadCronJobs(tenantKey);
+      }
+    },
+
+    async toggleCronJob(tenantKey, job) {
+      const res = await this.api('PUT', `/tenants/${tenantKey}/cron/${job.id}`, { enabled: !job.enabled });
+      if (res) {
+        job.enabled = !job.enabled;
+        this.globalMsg = job.enabled ? `「${job.name}」已启用` : `「${job.name}」已暂停`;
+        setTimeout(() => { this.globalMsg = ''; }, 2000);
+      }
+    },
+
+    async triggerCronJob(tenantKey, job) {
+      job._triggering = true;
+      const res = await this.api('POST', `/tenants/${tenantKey}/cron/${job.id}/run`);
+      job._triggering = false;
+      if (res) { this.globalMsg = `「${job.name}」已触发，正在后台执行`; setTimeout(() => { this.globalMsg = ''; }, 3000); }
+    },
+
+    async deleteCronJob(tenantKey, job) {
+      if (!confirm(`确认删除定时任务「${job.name}」？`)) return;
+      const res = await this.api('DELETE', `/tenants/${tenantKey}/cron/${job.id}`);
+      if (res) {
+        this.cronData.jobs = this.cronData.jobs.filter(j => j.id !== job.id);
+        this.globalMsg = `已删除「${job.name}」`;
+        setTimeout(() => { this.globalMsg = ''; }, 2000);
+      }
+    },
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>技能库</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>
+    [x-cloak] { display: none !important; }
+    .skill-card:hover { transform: translateY(-2px); }
+    .skill-card { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    .skill-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+    .modal-bg { background: rgba(0,0,0,0.45); }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen" x-data="skillsApp()" x-init="init()" x-cloak>
+
+  <!-- Header -->
+  <div class="bg-white border-b border-gray-100">
+    <div class="max-w-5xl mx-auto px-6 py-5 flex items-center justify-between">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">⚡</span>
+          <h1 class="text-xl font-semibold text-gray-900">技能库</h1>
+        </div>
+        <p class="text-sm text-gray-400 mt-0.5" x-text="tenantName ? tenantName + ' · ' + totalCount + ' 项能力' : '加载中…'"></p>
+      </div>
+      <div class="text-xs text-gray-300">InvestClaw</div>
+    </div>
+  </div>
+
+  <!-- Error state -->
+  <div x-show="error" class="max-w-5xl mx-auto px-6 py-16 text-center">
+    <p class="text-gray-400" x-text="error"></p>
+  </div>
+
+  <!-- Loading state -->
+  <div x-show="!error && !loaded" class="max-w-5xl mx-auto px-6 py-16 text-center">
+    <div class="inline-block w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+    <p class="text-gray-400 text-sm mt-3">加载中…</p>
+  </div>
+
+  <!-- Main content -->
+  <div x-show="loaded && !error" class="max-w-5xl mx-auto px-6 py-8">
+
+    <!-- Tabs -->
+    <div class="flex gap-1 mb-8 bg-gray-100 p-1 rounded-lg w-fit">
+      <template x-for="cat in categories" :key="cat.type">
+        <button
+          @click="activeTab = cat.type"
+          :class="activeTab === cat.type
+            ? 'bg-white shadow-sm text-gray-900 font-medium'
+            : 'text-gray-500 hover:text-gray-700'"
+          class="px-4 py-1.5 rounded-md text-sm transition-all"
+          x-text="cat.label + ' (' + cat.skills.length + ')'"
+        ></button>
+      </template>
+    </div>
+
+    <!-- Skill grid -->
+    <template x-for="cat in categories" :key="cat.type">
+      <div x-show="activeTab === cat.type">
+
+        <!-- Empty state -->
+        <div x-show="cat.skills.length === 0" class="text-center py-16 text-gray-400 text-sm">
+          该分类暂无已启用的技能
+        </div>
+
+        <!-- Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <template x-for="skill in cat.skills" :key="skill.name">
+            <div class="skill-card bg-white rounded-xl p-5 border border-gray-100 cursor-pointer"
+                 @click="openDetail(skill)">
+
+              <!-- Top: scenario badge + icon -->
+              <div class="flex items-start justify-between mb-3">
+                <span class="text-2xl" x-text="skill.scenario_icon || '🔧'"></span>
+                <span class="text-xs text-gray-400 bg-gray-50 px-2 py-0.5 rounded-full"
+                      x-text="skill.scenario_name"></span>
+              </div>
+
+              <!-- Skill name -->
+              <h3 class="text-gray-900 font-medium text-base mb-2" x-text="skill.display_name"></h3>
+
+              <!-- Trigger hint -->
+              <p class="text-gray-400 text-xs leading-relaxed line-clamp-3"
+                 x-text="skill.trigger || '与 AI 助手对话时自动触发'"></p>
+
+              <!-- View button -->
+              <div class="mt-3 pt-3 border-t border-gray-50 flex justify-end">
+                <span class="text-xs text-blue-500 font-medium">查看详情 →</span>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+    </template>
+
+  </div>
+
+  <!-- Skill Detail Modal -->
+  <div x-show="detail.open" class="modal-bg fixed inset-0 z-50 flex items-center justify-center p-4"
+       @click.self="detail.open=false">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[85vh] flex flex-col"
+         x-show="detail.open" x-transition>
+
+      <!-- Modal header -->
+      <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
+        <span class="text-2xl" x-text="detail.skill && detail.skill.scenario_icon || '🔧'"></span>
+        <div class="flex-1 min-w-0">
+          <div class="font-semibold text-gray-900 text-base" x-text="detail.skill && detail.skill.display_name"></div>
+          <div class="text-xs text-gray-400 mt-0.5" x-text="detail.skill && detail.skill.scenario_name"></div>
+        </div>
+        <button @click="detail.open=false" class="text-gray-400 hover:text-gray-600 text-xl leading-none p-1">✕</button>
+      </div>
+
+      <!-- Modal body -->
+      <div class="overflow-y-auto flex-1 px-6 py-5 space-y-5">
+
+        <!-- 触发条件 -->
+        <div x-show="detail.skill && detail.skill.trigger">
+          <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">触发条件</div>
+          <p class="text-sm text-gray-700 leading-relaxed bg-blue-50 rounded-lg px-4 py-3"
+             x-text="detail.skill && detail.skill.trigger"></p>
+        </div>
+
+        <!-- 工作流步骤 -->
+        <div x-show="detail.skill && detail.skill.steps && detail.skill.steps.length > 0">
+          <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">工作流程</div>
+          <div class="space-y-2">
+            <template x-for="(step, i) in (detail.skill && detail.skill.steps || [])" :key="i">
+              <div class="flex items-center gap-3">
+                <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-600 text-xs font-bold flex items-center justify-center flex-shrink-0"
+                     x-text="i+1"></div>
+                <span class="text-sm text-gray-700" x-text="step"></span>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- 无步骤时的提示 -->
+        <div x-show="detail.skill && (!detail.skill.steps || detail.skill.steps.length === 0)
+                     && !detail.skill.trigger">
+          <p class="text-sm text-gray-400 text-center py-4">与 AI 助手对话时自动触发此技能</p>
+        </div>
+
+      </div>
+
+      <!-- Modal footer -->
+      <div class="px-6 py-4 border-t border-gray-100 flex justify-end">
+        <button @click="detail.open=false"
+                class="px-4 py-2 bg-gray-100 text-gray-600 rounded-lg text-sm hover:bg-gray-200 transition-colors">
+          关闭
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function skillsApp() {
+      return {
+        tenantKey: '',
+        tenantName: '',
+        categories: [],
+        activeTab: 'business',
+        loaded: false,
+        error: '',
+        detail: { open: false, skill: null },
+
+        get totalCount() {
+          return this.categories.reduce((sum, c) => sum + c.skills.length, 0);
+        },
+
+        openDetail(skill) {
+          this.detail = { open: true, skill: skill };
+        },
+
+        async init() {
+          const parts = window.location.pathname.split('/').filter(Boolean);
+          this.tenantKey = parts[1] || '';
+          if (!this.tenantKey) {
+            this.error = '链接无效：缺少租户标识';
+            return;
+          }
+          try {
+            const resp = await fetch(`/public/skills/${this.tenantKey}`);
+            if (resp.status === 404) {
+              this.error = '找不到该租户，请检查链接是否正确';
+              return;
+            }
+            if (!resp.ok) {
+              this.error = '加载失败，请稍后重试';
+              return;
+            }
+            const data = await resp.json();
+            this.tenantName = data.tenant_name;
+            this.categories = data.categories;
+            this.loaded = true;
+          } catch (e) {
+            this.error = '网络错误，请检查连接';
+          }
+        }
+      };
+    }
+  </script>
+</body>
+</html>

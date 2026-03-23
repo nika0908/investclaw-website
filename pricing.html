@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>定价 · InvestClaw</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *{box-sizing:border-box}
+    body{font-family:'Inter',sans-serif;background:#080C14;color:#fff;margin:0}
+    .nav-blur{background:rgba(8,12,20,0.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+    .btn-primary{background:#6366F1;transition:all .2s}
+    .btn-primary:hover{background:#4F46E5;box-shadow:0 8px 24px rgba(99,102,241,.4);transform:translateY(-1px)}
+    .btn-ghost{border:1px solid #2A4080;transition:all .2s}
+    .btn-ghost:hover{border-color:#6366F1;color:#fff}
+    .btn-outline-indigo{border:1px solid #6366F1;color:#818CF8;transition:all .2s}
+    .btn-outline-indigo:hover{background:#6366F1;color:#fff}
+    .card{background:#111827;transition:all .2s}
+    .gradient-hero{background:radial-gradient(ellipse 90% 60% at 50% -5%,#1a2744 0%,#080C14 65%)}
+    .divider{background:linear-gradient(90deg,transparent,#2A4080,transparent);height:1px}
+    .price-card{background:#0D1220;border:1px solid #1E2A40;border-radius:20px;padding:32px;transition:all .2s;display:flex;flex-direction:column}
+    .price-card-featured{background:linear-gradient(135deg,#1A1F36 0%,#0D1220 100%);border:2px solid #6366F1;border-radius:20px;padding:32px;box-shadow:0 0 60px rgba(99,102,241,.2);position:relative;display:flex;flex-direction:column}
+    .price-card:hover{border-color:#2A4080;transform:translateY(-4px);box-shadow:0 16px 50px rgba(0,0,0,.4)}
+    .price-card-featured:hover{transform:translateY(-4px);box-shadow:0 16px 60px rgba(99,102,241,.25)}
+    .check{color:#32D583;font-weight:700;flex-shrink:0}
+    .minus{color:#374151;flex-shrink:0}
+    .comparison-row:nth-child(even){background:rgba(255,255,255,.02)}
+    .faq-item{border-bottom:1px solid #1E2A40}
+    .faq-item summary{cursor:pointer;user-select:none;list-style:none}
+    .faq-item summary::-webkit-details-marker{display:none}
+    .faq-item[open] summary .faq-icon{transform:rotate(45deg)}
+    .faq-icon{transition:transform .2s}
+    .badge-popular{background:linear-gradient(135deg,#6366F1,#8B5CF6);font-size:11px;font-weight:700;padding:4px 12px;border-radius:100px}
+    .gradient-text{background:linear-gradient(135deg,#818CF8,#6366F1);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;display:inline-block}
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav-blur fixed top-0 left-0 right-0 z-50 border-b border-white/5">
+  <div class="max-w-7xl mx-auto px-8 py-4 flex items-center justify-between">
+    <a href="index.html" class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-indigo-500 flex items-center justify-center font-bold text-sm">IC</div>
+      <span class="font-bold text-[15px]">InvestClaw</span>
+    </a>
+    <div class="flex items-center gap-8 text-sm text-[#8896B0]">
+      <a href="scenarios.html" class="hover:text-white transition-colors">业务场景</a>
+      <a href="features.html" class="hover:text-white transition-colors">产品能力</a>
+      <a href="pricing.html" class="text-white transition-colors">定价</a>
+      <a href="trust.html" class="hover:text-white transition-colors">安全合规</a>
+    </div>
+    <div class="flex items-center gap-3">
+      <button class="btn-primary text-sm font-semibold px-5 py-2.5 rounded-lg text-white">申请演示</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="gradient-hero pt-36 pb-16 px-8 text-center">
+  <div class="max-w-3xl mx-auto">
+    <div class="inline-flex items-center gap-2 mb-6 px-4 py-2 rounded-full bg-green-500/10 border border-green-500/20">
+      <div class="w-2 h-2 rounded-full bg-green-400"></div>
+      <span class="text-xs font-semibold text-green-400">按月订阅，随时取消</span>
+    </div>
+    <h1 class="text-5xl font-extrabold mb-5 text-white" style="letter-spacing:-1.5px">
+      透明定价，<br/><span class="gradient-text">按规模选套餐</span>
+    </h1>
+    <p class="text-lg text-[#8896B0] leading-relaxed mb-4">
+      从早期小团队到成熟机构，三档套餐覆盖不同规模的 PE/VC 需求。
+    </p>
+    <p class="text-sm text-[#8896B0]">所有套餐均含 14 天免费试用期，无需信用卡</p>
+  </div>
+</section>
+
+<!-- PRICING CARDS -->
+<section class="pb-20 px-8">
+  <div class="max-w-6xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+
+      <!-- STARTER -->
+      <div class="price-card">
+        <div class="mb-6">
+          <div class="text-sm font-semibold text-[#8896B0] mb-2">入门版</div>
+          <div class="flex items-end gap-2 mb-1">
+            <span class="text-4xl font-extrabold">¥5,000</span>
+            <span class="text-[#8896B0] text-sm mb-1">/月</span>
+          </div>
+          <p class="text-sm text-[#8896B0]">≤5 人早期基金，启动 1 个核心场景，按实际用量计费</p>
+        </div>
+
+        <div class="flex-1">
+          <div class="text-xs font-semibold text-[#8896B0] uppercase tracking-wider mb-4">套餐包含</div>
+          <div class="flex flex-col gap-3">
+            <div class="flex gap-3 items-start text-sm">
+              <span class="check">✓</span>
+              <span><strong>1 个业务场景</strong>（自选：投前研究 / 尽调 / IR 等）</span>
+            </div>
+            <div class="flex gap-3 items-start text-sm">
+              <span class="check">✓</span>
+              <span>该场景下全部 Skills</span>
+            </div>
+            <div class="flex gap-3 items-start text-sm">
+              <span class="check">✓</span>
+              <span>博查 AI 搜索（内置，平台承担费用）</span>
+            </div>
+            <div class="flex gap-3 items-start text-sm">
+              <span class="check">✓</span>
+              <span>机构记忆 + 个人记忆</span>
+            </div>
+            <div class="flex gap-3 items-start text-sm">
+              <span class="check">✓</span>
+              <span>飞书单聊（1 个机器人）</span>
+            </div>
+            <div class="flex gap-3 items-start text-sm">
+              <span class="check">✓</span>
+              <span>≤5 个成员账号</span>
+            </div>
+            <div class="flex gap-3 items-start text-sm">
+              <span class="check">✓</span>
+              <span>180 天审计日志</span>
+            </div>
+            <div class="flex gap-3 items-start text-sm">
+              <span class="check">✓</span>
+              <span>DLP 数据脱敏</span>
+            </div>
+            <div class="flex gap-3 items-start text-sm text-[#4B5563]">
+              <span class="minus">–</span>
+              <span>AMAC / 36氪 / 虎嗅等数据源（需 Standard+）</span>
+            </div>
+            <div class="flex gap-3 items-start text-sm text-[#4B5563]">
+              <span class="minus">–</span>
+              <span>定时自动任务</span>
+            </div>
+            <div class="flex gap-3 items-start text-sm text-[#4B5563]">
+              <span class="minus">–</span>
+              <span>数据增强 Add-on（不开放）</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-outline-indigo w-full py-3 rounded-xl font-semibold text-sm mt-6">申请试用</button>
+
+        <div class="mt-6 pt-5 border-t border-[#1E2A40]">
+          <div class="text-xs text-[#8896B0]">计费方式：<span class="text-white font-medium">按实际 AI 用量计费（软上限预警 $5/月）</span></div>
+        </div>
+      </div>
+
+      <!-- STANDARD (FEATURED) -->
+      <div class="price-card-featured">
+        <div class="absolute -top-3.5 left-1/2 -translate-x-1/2">
+          <span class="badge-popular text-white">最受欢迎</span>
+        </div>
+        <div class="mb-6">
+          <div class="text-sm font-semibold text-indigo-400 mb-2">标准版</div>
+          <div class="flex items-end gap-2 mb-1">
+            <span class="text-4xl font-extrabold">¥15,000</span>
+            <span class="text-[#8896B0] text-sm mb-1">/月</span>
+          </div>
+          <p class="text-sm text-[#8896B0]">≤15 人成长期基金，自选 3 个场景，含标准数据源</p>
+        </div>
+
+        <div class="flex-1">
+          <div class="text-xs font-semibold text-[#8896B0] uppercase tracking-wider mb-4">套餐包含</div>
+          <div class="flex flex-col gap-3">
+            <div class="flex gap-3 items-start text-sm">
+              <span class="check">✓</span>
+              <span><strong>3 个业务场景</strong>（自选，可随时切换）</span>
+            </div>
+            <div class="flex gap-3 items-start text-sm">
+              <span class="check">✓</span>
+              <span>已开场景下全部 Skills</span>
+            </div>
+            <div class="flex gap-3 items-start text-sm">
+              <span class="check">✓</span>
+              <span>博查 AI + AMAC + 36氪 + 虎嗅 + IT桔子快讯（5 个内置数据源）</span>
+            </div>
+            <div class="flex gap-3 items-start text-sm">
+              <span class="check">✓</span>
+              <span>机构 / 团队 / 个人三层记忆</span>
+            </div>
+            <div class="flex gap-3 items-start text-sm">
+              <span class="check">✓</span>
+              <span>飞书单聊 + 群聊（3 个场景机器人）</span>
+            </div>
+            <div class="flex gap-3 items-start text-sm">
+              <span class="check">✓</span>
+              <span>≤15 个成员账号</span>
+            </div>
+            <div class="flex gap-3 items-start text-sm">
+              <span class="check">✓</span>
+              <span>180 天审计日志（含导出）</span>
+            </div>
+            <div class="flex gap-3 items-start text-sm">
+              <span class="check">✓</span>
+              <span>定时自动任务（每日日报等）</span>
+            </div>
+            <div class="flex gap-3 items-start text-sm">
+              <span class="check">✓</span>
+              <span>RBAC 三级权限管理</span>
+            </div>
+            <div class="flex gap-3 items-start text-sm">
+              <span class="check">✓</span>
+              <span>数据增强 Add-on 可按需叠加</span>
+            </div>
+            <div class="flex gap-3 items-start text-sm text-[#4B5563]">
+              <span class="minus">–</span>
+              <span>专属客户成功经理</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-primary w-full py-3 rounded-xl font-semibold text-sm mt-6 text-white">申请试用</button>
+
+        <div class="mt-6 pt-5 border-t border-indigo-500/20">
+          <div class="text-xs text-[#8896B0]">月 AI 额度：<span class="text-white font-medium">约 300 万 tokens（≈ $20 USD）</span></div>
+        </div>
+      </div>
+
+      <!-- FLAGSHIP -->
+      <div class="price-card">
+        <div class="mb-6">
+          <div class="text-sm font-semibold text-amber-400 mb-2">旗舰版</div>
+          <div class="flex items-end gap-2 mb-1">
+            <span class="text-4xl font-extrabold">¥30,000</span>
+            <span class="text-[#8896B0] text-sm mb-1">/月</span>
+          </div>
+          <p class="text-sm text-[#8896B0]">≤50 人成熟机构，全部 7 个场景 + 专属服务</p>
+        </div>
+
+        <div class="flex-1">
+          <div class="text-xs font-semibold text-[#8896B0] uppercase tracking-wider mb-4">标准版全部功能，加上</div>
+          <div class="flex flex-col gap-3">
+            <div class="flex gap-3 items-start text-sm">
+              <span class="check">✓</span>
+              <span><strong>全部 7 个业务场景</strong>全量开放</span>
+            </div>
+            <div class="flex gap-3 items-start text-sm">
+              <span class="check">✓</span>
+              <span>≤50 个成员账号</span>
+            </div>
+            <div class="flex gap-3 items-start text-sm">
+              <span class="check">✓</span>
+              <span>所有数据增强 Add-on 均可叠加</span>
+            </div>
+            <div class="flex gap-3 items-start text-sm">
+              <span class="check">✓</span>
+              <span>专属客户成功经理（1 对 1）</span>
+            </div>
+            <div class="flex gap-3 items-start text-sm">
+              <span class="check">✓</span>
+              <span>定制 Skills 开发（每季度 2 个）</span>
+            </div>
+            <div class="flex gap-3 items-start text-sm">
+              <span class="check">✓</span>
+              <span>SLA 保障（99.5%+ 可用性）</span>
+            </div>
+            <div class="flex gap-3 items-start text-sm">
+              <span class="check">✓</span>
+              <span>优先使用最新 AI 模型</span>
+            </div>
+            <div class="flex gap-3 items-start text-sm">
+              <span class="check">✓</span>
+              <span>私有化部署选项（BYOK）</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="w-full py-3 rounded-xl font-semibold text-sm mt-6 text-white" style="background:linear-gradient(135deg,#B45309,#D97706)">申请试用</button>
+
+        <div class="mt-6 pt-5 border-t border-[#1E2A40]">
+          <div class="text-xs text-[#8896B0]">月 AI 额度：<span class="text-white font-medium">约 1,000 万 tokens（≈ $65 USD）</span></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- BYOK NOTE -->
+    <div class="mt-6 p-5 rounded-2xl bg-[#0D1220] border border-[#2A4080] flex items-start gap-4">
+      <div class="text-2xl flex-shrink-0">🏛️</div>
+      <div class="flex-1">
+        <div class="text-sm font-semibold mb-1">BYOK · 私有部署</div>
+        <p class="text-sm text-[#8896B0]">客户自带 API Key，平台不计量 AI 成本，全部 6 个场景 + 全量 Add-on 开放，实施费另议。适合有内部 IT 团队、对数据主权要求更高的机构。</p>
+      </div>
+      <button class="flex-shrink-0 text-sm font-semibold px-4 py-2 rounded-lg text-indigo-400 border border-indigo-500/30 hover:border-indigo-500 transition-colors whitespace-nowrap">咨询方案</button>
+    </div>
+
+    <!-- ADDON PRICING NOTE -->
+    <div class="mt-4 p-5 rounded-2xl bg-[#0D1220] border border-[#1E2A40] flex items-start gap-4">
+      <div class="text-2xl flex-shrink-0">💡</div>
+      <div>
+        <div class="text-sm font-semibold mb-1">数据增强 Add-on 按需叠加（标准版 / 旗舰版）</div>
+        <p class="text-sm text-[#8896B0]">鲸准数据库（¥1,500/月）· X/Twitter（¥800/月）· Gemini 深度研究（¥500/月）· IT桔子数据库 Beta（¥1,000/月）· 天眼查 Beta（¥1,200/月）</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARISON TABLE -->
+<section class="py-16 px-8 bg-[#0D1220]">
+  <div class="max-w-6xl mx-auto">
+    <h2 class="text-2xl font-bold text-center mb-10 tracking-tight">详细功能对比</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-[#1E2A40]">
+            <th class="text-left py-4 pr-8 text-[#8896B0] font-medium w-1/2">功能</th>
+            <th class="text-center py-4 px-4 text-[#8896B0] font-medium">入门版</th>
+            <th class="text-center py-4 px-4 text-indigo-400 font-semibold">标准版</th>
+            <th class="text-center py-4 px-4 text-amber-400 font-medium">旗舰版</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- CORE FEATURES -->
+          <tr class="comparison-row">
+            <td class="py-3 pr-8 text-[#8896B0] text-xs font-semibold uppercase tracking-wider" colspan="4">核心能力</td>
+          </tr>
+          <tr class="comparison-row">
+            <td class="py-3 pr-8">月费</td>
+            <td class="py-3 px-4 text-center font-medium">¥5,000</td>
+            <td class="py-3 px-4 text-center font-medium text-indigo-300">¥15,000</td>
+            <td class="py-3 px-4 text-center font-medium text-amber-300">¥30,000</td>
+          </tr>
+          <tr class="comparison-row">
+            <td class="py-3 pr-8">业务场景数量</td>
+            <td class="py-3 px-4 text-center text-[#8896B0]">1 个（自选）</td>
+            <td class="py-3 px-4 text-center font-medium">3 个（自选）</td>
+            <td class="py-3 px-4 text-center font-medium">全部 7 个</td>
+          </tr>
+          <tr class="comparison-row">
+            <td class="py-3 pr-8">Skills 技能库</td>
+            <td class="py-3 px-4 text-center text-[#8896B0]">已开场景内全部</td>
+            <td class="py-3 px-4 text-center font-medium">已开场景内全部</td>
+            <td class="py-3 px-4 text-center font-medium">全部 + 定制</td>
+          </tr>
+          <tr class="comparison-row">
+            <td class="py-3 pr-8">月 AI 额度</td>
+            <td class="py-3 px-4 text-center text-[#8896B0]">按用量计费</td>
+            <td class="py-3 px-4 text-center font-medium">~300 万 tokens</td>
+            <td class="py-3 px-4 text-center font-medium">~1,000 万 tokens</td>
+          </tr>
+          <tr class="comparison-row">
+            <td class="py-3 pr-8">定时自动任务（日报等）</td>
+            <td class="py-3 px-4 text-center text-[#4B5563]">—</td>
+            <td class="py-3 px-4 text-center text-green-400">✓</td>
+            <td class="py-3 px-4 text-center text-green-400">✓</td>
+          </tr>
+          <tr class="comparison-row">
+            <td class="py-3 pr-8">飞书云文档输出</td>
+            <td class="py-3 px-4 text-center text-green-400">✓</td>
+            <td class="py-3 px-4 text-center text-green-400">✓</td>
+            <td class="py-3 px-4 text-center text-green-400">✓</td>
+          </tr>
+
+          <!-- MEMORY & DATA -->
+          <tr class="comparison-row">
+            <td class="py-3 pr-8 text-[#8896B0] text-xs font-semibold uppercase tracking-wider" colspan="4">记忆 & 数据</td>
+          </tr>
+          <tr class="comparison-row">
+            <td class="py-3 pr-8">机构记忆 + 个人记忆</td>
+            <td class="py-3 px-4 text-center text-green-400">✓</td>
+            <td class="py-3 px-4 text-center text-green-400">✓</td>
+            <td class="py-3 px-4 text-center text-green-400">✓</td>
+          </tr>
+          <tr class="comparison-row">
+            <td class="py-3 pr-8">团队记忆（分组隔离）</td>
+            <td class="py-3 px-4 text-center text-[#4B5563]">—</td>
+            <td class="py-3 px-4 text-center text-green-400">✓</td>
+            <td class="py-3 px-4 text-center text-green-400">✓</td>
+          </tr>
+          <tr class="comparison-row">
+            <td class="py-3 pr-8">博查 AI 搜索</td>
+            <td class="py-3 px-4 text-center text-green-400">✓ 内置</td>
+            <td class="py-3 px-4 text-center text-green-400">✓ 内置</td>
+            <td class="py-3 px-4 text-center text-green-400">✓ 内置</td>
+          </tr>
+          <tr class="comparison-row">
+            <td class="py-3 pr-8">AMAC + 36氪 + 虎嗅 + IT桔子快讯</td>
+            <td class="py-3 px-4 text-center text-[#4B5563]">—</td>
+            <td class="py-3 px-4 text-center text-green-400">✓ 内置</td>
+            <td class="py-3 px-4 text-center text-green-400">✓ 内置</td>
+          </tr>
+          <tr class="comparison-row">
+            <td class="py-3 pr-8">数据增强 Add-on（鲸准 / X / Gemini 等）</td>
+            <td class="py-3 px-4 text-center text-[#4B5563]">不开放</td>
+            <td class="py-3 px-4 text-center text-[#8896B0] text-xs">按需订阅叠加</td>
+            <td class="py-3 px-4 text-center text-[#8896B0] text-xs">按需订阅叠加</td>
+          </tr>
+
+          <!-- TEAM & SECURITY -->
+          <tr class="comparison-row">
+            <td class="py-3 pr-8 text-[#8896B0] text-xs font-semibold uppercase tracking-wider" colspan="4">团队 & 安全</td>
+          </tr>
+          <tr class="comparison-row">
+            <td class="py-3 pr-8">成员账号数</td>
+            <td class="py-3 px-4 text-center text-[#8896B0]">≤5 个</td>
+            <td class="py-3 px-4 text-center font-medium">≤15 个</td>
+            <td class="py-3 px-4 text-center font-medium">≤50 个</td>
+          </tr>
+          <tr class="comparison-row">
+            <td class="py-3 pr-8">审计日志</td>
+            <td class="py-3 px-4 text-center font-medium">180 天</td>
+            <td class="py-3 px-4 text-center font-medium">180 天</td>
+            <td class="py-3 px-4 text-center font-medium">180 天</td>
+          </tr>
+          <tr class="comparison-row">
+            <td class="py-3 pr-8">DLP 数据脱敏</td>
+            <td class="py-3 px-4 text-center text-green-400">✓</td>
+            <td class="py-3 px-4 text-center text-green-400">✓</td>
+            <td class="py-3 px-4 text-center text-green-400">✓</td>
+          </tr>
+          <tr class="comparison-row">
+            <td class="py-3 pr-8">RBAC 权限分级</td>
+            <td class="py-3 px-4 text-center text-[#4B5563]">—</td>
+            <td class="py-3 px-4 text-center text-green-400">✓</td>
+            <td class="py-3 px-4 text-center text-green-400">✓</td>
+          </tr>
+
+          <!-- SUPPORT -->
+          <tr class="comparison-row">
+            <td class="py-3 pr-8 text-[#8896B0] text-xs font-semibold uppercase tracking-wider" colspan="4">服务支持</td>
+          </tr>
+          <tr class="comparison-row">
+            <td class="py-3 pr-8">入门培训 & 配置</td>
+            <td class="py-3 px-4 text-center text-green-400">✓</td>
+            <td class="py-3 px-4 text-center text-green-400">✓</td>
+            <td class="py-3 px-4 text-center text-green-400">✓</td>
+          </tr>
+          <tr class="comparison-row">
+            <td class="py-3 pr-8">专属客户成功经理</td>
+            <td class="py-3 px-4 text-center text-[#4B5563]">—</td>
+            <td class="py-3 px-4 text-center text-[#4B5563]">—</td>
+            <td class="py-3 px-4 text-center text-green-400">✓ 1对1</td>
+          </tr>
+          <tr class="comparison-row">
+            <td class="py-3 pr-8">私有化部署（BYOK）</td>
+            <td class="py-3 px-4 text-center text-[#4B5563]">—</td>
+            <td class="py-3 px-4 text-center text-[#4B5563]">—</td>
+            <td class="py-3 px-4 text-center text-green-400">✓ 可选</td>
+          </tr>
+          <tr class="comparison-row">
+            <td class="py-3 pr-8">定制 Skills 开发</td>
+            <td class="py-3 px-4 text-center text-[#4B5563]">—</td>
+            <td class="py-3 px-4 text-center text-[#4B5563]">—</td>
+            <td class="py-3 px-4 text-center text-green-400">✓ 2 个/季</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ROI SECTION -->
+<section class="py-20 px-8">
+  <div class="max-w-5xl mx-auto">
+    <div class="text-center mb-12">
+      <h2 class="text-2xl font-bold tracking-tight mb-3">和雇一名分析师比，怎么算都划算</h2>
+      <p class="text-[#8896B0] text-sm">以标准版 ¥15,000/月为例</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="card rounded-2xl p-6 border border-[#1E2A40]">
+        <div class="text-sm font-semibold text-[#8896B0] mb-4">传统路径：雇一名初级分析师</div>
+        <div class="flex flex-col gap-3 text-sm">
+          <div class="flex justify-between">
+            <span class="text-[#8896B0]">税前薪资</span>
+            <span class="text-red-400 font-semibold">¥15,000 – ¥25,000/月</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-[#8896B0]">社保/公积金（约30%）</span>
+            <span class="text-red-400 font-semibold">+¥5,000 – ¥7,500/月</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-[#8896B0]">招聘成本（约1个月薪）</span>
+            <span class="text-red-400 font-semibold">¥15,000 – ¥25,000 一次性</span>
+          </div>
+          <div class="flex justify-between border-t border-[#1E2A40] pt-3 mt-1">
+            <span class="font-semibold">每月综合成本</span>
+            <span class="font-bold text-red-400">¥20,000 – ¥32,000+</span>
+          </div>
+        </div>
+        <div class="mt-4 text-xs text-[#8896B0]">且仅覆盖单一岗位职能，无法 7×24 小时工作</div>
+      </div>
+      <div class="card rounded-2xl p-6 border border-indigo-500/30" style="background:linear-gradient(135deg,#1A1F36 0%,#0D1220 100%)">
+        <div class="text-sm font-semibold text-indigo-400 mb-4">InvestClaw 标准版</div>
+        <div class="flex flex-col gap-3 text-sm">
+          <div class="flex justify-between">
+            <span class="text-[#8896B0]">月费</span>
+            <span class="text-green-400 font-semibold">¥15,000/月</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-[#8896B0]">招聘/培训/社保成本</span>
+            <span class="text-green-400 font-semibold">¥0</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-[#8896B0]">3 个场景 · 全量 Skills</span>
+            <span class="text-green-400 font-semibold">全覆盖</span>
+          </div>
+          <div class="flex justify-between border-t border-indigo-500/20 pt-3 mt-1">
+            <span class="font-semibold">每月总成本</span>
+            <span class="font-bold text-green-400">¥15,000</span>
+          </div>
+        </div>
+        <div class="mt-4 p-3 bg-green-500/10 border border-green-500/20 rounded-xl text-xs text-green-400">
+          ✓ 7×24小时在线 ✓ 零招聘周期 ✓ 随时扩场景
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="py-16 px-8 bg-[#0D1220]">
+  <div class="max-w-3xl mx-auto">
+    <h2 class="text-2xl font-bold text-center mb-10 tracking-tight">常见问题</h2>
+    <div class="flex flex-col gap-0">
+
+      <details class="faq-item py-5">
+        <summary class="flex items-center justify-between cursor-pointer">
+          <span class="font-semibold text-sm">14 天试用期后会自动扣费吗？</span>
+          <span class="faq-icon text-[#8896B0] text-xl font-light ml-4">+</span>
+        </summary>
+        <p class="mt-3 text-sm text-[#8896B0] leading-relaxed">不会。试用期结束前我们会提前 3 天提醒您，需要您主动确认后才开始计费。如果不续订，账号会自动进入只读模式，数据保留 30 天。</p>
+      </details>
+
+      <details class="faq-item py-5">
+        <summary class="flex items-center justify-between cursor-pointer">
+          <span class="font-semibold text-sm">飞书机器人是平台统一提供，还是我们自己的企业账号？</span>
+          <span class="faq-icon text-[#8896B0] text-xl font-light ml-4">+</span>
+        </summary>
+        <p class="mt-3 text-sm text-[#8896B0] leading-relaxed">机器人在您自己的飞书企业号内创建，所有对话数据都在您的飞书环境里。InvestClaw 只提供后端 AI 能力，不接触您的飞书数据。这样设计是为了确保数据主权归属于您的机构。</p>
+      </details>
+
+      <details class="faq-item py-5">
+        <summary class="flex items-center justify-between cursor-pointer">
+          <span class="font-semibold text-sm">如果我们机构有特殊的尽调流程，可以定制吗？</span>
+          <span class="faq-icon text-[#8896B0] text-xl font-light ml-4">+</span>
+        </summary>
+        <p class="mt-3 text-sm text-[#8896B0] leading-relaxed">Standard 套餐支持通过 Admin 面板配置技能开关和偏好；Flagship 套餐提供每季度 2 个定制 Skills 的服务，我们会根据您的 SOP 来开发专属工作流。也可单独购买定制开发服务。</p>
+      </details>
+
+      <details class="faq-item py-5">
+        <summary class="flex items-center justify-between cursor-pointer">
+          <span class="font-semibold text-sm">LP 数据和被投估值会被 AI 看到吗？</span>
+          <span class="faq-icon text-[#8896B0] text-xl font-light ml-4">+</span>
+        </summary>
+        <p class="mt-3 text-sm text-[#8896B0] leading-relaxed">不会。InvestClaw 有 DLP（数据防泄漏）模块，14 类敏感字段（包括 LP 姓名、被投估值、银行账号等）在进入 AI 之前会自动脱敏替换为占位符。AI 只看到脱敏后的数据。<a href="trust.html" class="text-indigo-400 hover:underline">查看完整安全架构</a></p>
+      </details>
+
+      <details class="faq-item py-5">
+        <summary class="flex items-center justify-between cursor-pointer">
+          <span class="font-semibold text-sm">数据源账号需要我们自己购买吗？</span>
+          <span class="faq-icon text-[#8896B0] text-xl font-light ml-4">+</span>
+        </summary>
+        <p class="mt-3 text-sm text-[#8896B0] leading-relaxed">不需要。InvestClaw 统一采购和维护所有数据源。套餐内置数据源无额外费用；增强数据源（鲸准、X/Twitter、Gemini 等）单独按月计费，费用已包含数据源授权，您无需自己购买。</p>
+      </details>
+
+      <details class="faq-item py-5">
+        <summary class="flex items-center justify-between cursor-pointer">
+          <span class="font-semibold text-sm">中途可以升级或降级套餐吗？</span>
+          <span class="faq-icon text-[#8896B0] text-xl font-light ml-4">+</span>
+        </summary>
+        <p class="mt-3 text-sm text-[#8896B0] leading-relaxed">可以。升级立即生效，按当月剩余天数按比例补差价；降级在下个计费周期生效，已有数据不受影响。</p>
+      </details>
+
+      <details class="faq-item py-5">
+        <summary class="flex items-center justify-between cursor-pointer">
+          <span class="font-semibold text-sm">Token 配额用完了怎么办？</span>
+          <span class="faq-icon text-[#8896B0] text-xl font-light ml-4">+</span>
+        </summary>
+        <p class="mt-3 text-sm text-[#8896B0] leading-relaxed">系统会在配额剩余 20% 时发送预警。用完后可按 ¥0.15/千 tokens 超量计费，也可选择升级套餐获得更多配额。</p>
+      </details>
+
+    </div>
+  </div>
+</section>
+
+<!-- ENTERPRISE CTA -->
+<section class="py-20 px-8">
+  <div class="max-w-5xl mx-auto">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+      <!-- BOOK DEMO -->
+      <div class="card rounded-2xl p-8 border border-indigo-500/30 text-center" style="background:linear-gradient(135deg,#1A1F36 0%,#0D1220 100%)">
+        <div class="text-4xl mb-4">🎯</div>
+        <h3 class="text-xl font-bold mb-3">申请 30 分钟演示</h3>
+        <p class="text-sm text-[#8896B0] mb-6 leading-relaxed">我们会现场演示符合你机构场景的功能，使用真实的行业数据，让你看到数字员工的实际效果</p>
+        <button class="btn-primary w-full py-3.5 rounded-xl font-semibold text-white">预约演示</button>
+        <p class="text-xs text-[#8896B0] mt-3">工作日 48 小时内安排，微信/飞书/视频均可</p>
+      </div>
+
+      <!-- ENTERPRISE CUSTOM -->
+      <div class="card rounded-2xl p-8 border border-[#2A4080] text-center">
+        <div class="text-4xl mb-4">🏛️</div>
+        <h3 class="text-xl font-bold mb-3">企业定制咨询</h3>
+        <p class="text-sm text-[#8896B0] mb-6 leading-relaxed">管理规模 30 亿以上、成员 30 人以上、或有特殊合规要求的机构，可洽谈私有化部署和深度定制方案</p>
+        <button class="btn-ghost w-full py-3.5 rounded-xl font-semibold text-[#8896B0]">联系商务团队</button>
+        <p class="text-xs text-[#8896B0] mt-3">支持专项报价、框架合同、年付优惠</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="border-t border-white/5 py-12 px-8">
+  <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+    <div class="flex items-center gap-2.5">
+      <div class="w-7 h-7 rounded-lg bg-indigo-500 flex items-center justify-center font-bold text-xs">IC</div>
+      <span class="font-bold text-sm">InvestClaw</span>
+      <span class="text-[#8896B0] text-sm ml-2">为投资人打造的 AI 数字员工平台</span>
+    </div>
+    <div class="flex items-center gap-6 text-sm text-[#8896B0]">
+      <a href="scenarios.html" class="hover:text-white transition-colors">业务场景</a>
+      <a href="features.html" class="hover:text-white transition-colors">产品能力</a>
+      <a href="pricing.html" class="hover:text-white transition-colors">定价</a>
+      <a href="trust.html" class="hover:text-white transition-colors">安全合规</a>
+    </div>
+    <p class="text-xs text-[#4B5563]">© 2026 InvestClaw. 专为 PE/VC 打造</p>
+  </div>
+</footer>
+
+</body>
+</html>
